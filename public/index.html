@@ -45,6 +45,17 @@
     }
     input, select, textarea {
       font-size: 16px !important;
+      max-width: 100%;
+    }
+    input[type="date"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 44px;
+      line-height: 1.25;
     }
     .ios-card {
       background: var(--surface);
@@ -113,16 +124,20 @@
       </div>
       <div class="space-y-1.5">
         <h1 class="text-2xl font-bold text-[#5C3D28]">สมุดบันทึกสัตว์เลี้ยง</h1>
-        <p class="text-xs text-[#9C7E68] leading-relaxed">
-          กรุณาเข้าสู่ระบบด้วยบัญชี Google เพื่อเริ่มต้นสร้างสมุดดูแลสัตว์เลี้ยงของคุณ หรือเข้าร่วมบ้านด้วยรหัสเชิญ
+        <p id="gate-subtitle" class="text-xs text-[#9C7E68] leading-relaxed">
+          กรุณาเข้าสู่ระบบด้วยบัญชี Google เพื่อเริ่มต้นสร้างสมุดดูแลสัตว์เลี้ยงของคุณ หรือเข้าร่วมบ้านด้วยลิงก์เชิญ
         </p>
+      </div>
+
+      <div id="gate-invite-banner" class="hidden bg-[#FFF5D6] border border-[#F5A04B] rounded-2xl p-3 text-xs text-[#5C3D28] font-medium">
+        คุณได้รับเชิญเข้าร่วมบ้าน (รหัส: <span id="gate-invite-code-label" class="font-bold"></span>) กรุณาล็อกอินด้วย Google เพื่อเข้าร่วมทันที
       </div>
 
       <div id="gate-google-btn-slot" class="flex justify-center min-h-[44px]"></div>
 
       <div class="pt-2 border-t border-[#EFE9DD] flex items-center justify-center gap-4 text-[11px] text-[#9C7E68]">
         <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#4B8B6B]"></i>แยกข้อมูลส่วนตัวชัดเจน</span>
-        <span class="flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-[#F5A04B]"></i>แชร์บ้านด้วยรหัสเชิญ</span>
+        <span class="flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-[#F5A04B]"></i>แชร์บ้านด้วยลิงก์เชิญ</span>
       </div>
     </div>
   </div>
@@ -197,7 +212,7 @@
       <div class="flex items-center justify-between">
         <div class="ios-pill px-3.5 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#805638]">
           <i data-lucide="flame" class="w-4 h-4 text-[#F5A04B] fill-[#F5A04B]"></i>
-          <span id="streak-count">9/365</span>
+          <span id="streak-count">0 วัน</span>
         </div>
         <button onclick="openModal('modal-house')" class="ios-pill px-3.5 py-1.5 flex items-center gap-1.5 text-xs font-medium text-[#805638]">
           <i data-lucide="home" class="w-3.5 h-3.5 text-[#F5A04B]"></i>
@@ -250,10 +265,17 @@
         <p class="text-center text-[11px] text-[#9C7E68]">ใช้เวลา 1 นาที · บันทึกลงฐานข้อมูลทันที</p>
       </div>
 
+      <!-- โมเม้นท์ประจำวัน (บันทึกลง D1 ถาวร + ดูย้อนหลัง) -->
       <div class="ios-card p-4 space-y-3.5">
-        <div class="flex items-center gap-2">
-          <i data-lucide="aperture" class="w-4 h-4 text-[#805638]"></i>
-          <h3 class="font-bold text-sm text-[#5C3D28]">โมเม้นท์ประจำวัน</h3>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="aperture" class="w-4 h-4 text-[#805638]"></i>
+            <h3 class="font-bold text-sm text-[#5C3D28]">โมเม้นท์ประจำวัน</h3>
+          </div>
+          <button onclick="openModal('modal-moments')" class="text-xs font-semibold text-[#F5A04B] flex items-center gap-0.5">
+            <span id="moment-count-badge">ดูอัลบั้ม (0)</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
         <div id="moment-preview" class="flex items-center gap-3.5 bg-[#FAF8F3] p-3 rounded-2xl border border-[#EFE9DD]">
           <div class="w-12 h-12 rounded-xl bg-[#FFF5D6] flex items-center justify-center shrink-0">
@@ -270,9 +292,9 @@
             <span>ถ่ายโมเม้นท์วันนี้</span>
             <input type="file" accept="image/*" class="hidden" onchange="handleMomentUpload(event)" />
           </label>
-          <button onclick="switchTab('health')" class="ios-pill py-2.5 text-xs font-semibold text-[#805638] flex items-center justify-center gap-1.5">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-            <span>ดูสมุดสุขภาพ</span>
+          <button onclick="openModal('modal-moments')" class="ios-pill py-2.5 text-xs font-semibold text-[#805638] flex items-center justify-center gap-1.5">
+            <i data-lucide="images" class="w-3.5 h-3.5"></i>
+            <span>ดูย้อนหลัง</span>
           </button>
         </div>
       </div>
@@ -314,7 +336,7 @@
             </span>
             <span class="text-sm font-bold text-[#5C3D28]">แนวโน้มน้ำหนัก</span>
           </div>
-          <button onclick="openModal('modal-health')" class="btn-soft-yellow px-3 py-1 text-xs flex items-center gap-1">
+          <button onclick="openHealthModalPreset('weight')" class="btn-soft-yellow px-3 py-1 text-xs flex items-center gap-1">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>บันทึกน้ำหนัก</span>
           </button>
@@ -336,14 +358,14 @@
     <section id="tab-health" class="hidden space-y-4">
       <div class="flex items-center justify-between pt-1">
         <h1 class="text-xl font-bold text-[#5C3D28]">สมุดสุขภาพ</h1>
-        <button onclick="openModal('modal-health')" class="btn-cta px-4 py-2 text-xs flex items-center gap-1.5">
+        <button onclick="openHealthModalPreset('weight')" class="btn-cta px-4 py-2 text-xs flex items-center gap-1.5">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>เพิ่มบันทึก</span>
         </button>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <div onclick="openModal('modal-health')" class="ios-card p-3.5 space-y-1 cursor-pointer">
+        <div onclick="openHealthModalPreset('weight')" class="ios-card p-3.5 space-y-1 cursor-pointer">
           <div class="flex items-center justify-between text-xs text-[#9C7E68]">
             <span class="flex items-center gap-1.5 font-medium">
               <i data-lucide="scale" class="w-3.5 h-3.5 text-[#4B8B6B]"></i>น้ำหนัก
@@ -373,38 +395,61 @@
       <div class="space-y-2">
         <h2 class="font-bold text-sm text-[#5C3D28] px-1">บันทึกการดูแลละเอียดประจำวัน</h2>
         <div class="ios-card divide-y divide-[#EFE9DD]">
-          <button onclick="quickCare('กิจกรรม & ขับถ่าย', 'อึปกติ')" class="w-full p-3.5 flex items-center justify-between text-left">
+          <button type="button" onclick="quickDailyLog(this, 'กิจกรรม & ขับถ่าย', 'อึปกติ', 'sub-poop')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-[#FAF8F3]">
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-[#FDF2EC] flex items-center justify-center"><i data-lucide="circle-dot" class="w-4 h-4 text-[#C27849]"></i></span>
-              <div><p class="text-sm font-semibold text-[#5C3D28]">อึ</p><p class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกสถานะปกติ</p></div>
+              <div>
+                <p class="text-sm font-semibold text-[#5C3D28]">อึ</p>
+                <p id="sub-poop" class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกสถานะปกติ</p>
+              </div>
             </div>
-            <i data-lucide="plus" class="w-4 h-4 text-[#9C7E68]"></i>
+            <span class="w-7 h-7 rounded-full bg-[#FAF8F3] border border-[#ECE5D8] flex items-center justify-center text-[#5C3D28]">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </span>
           </button>
-          <button onclick="quickCare('กิจกรรม & ขับถ่าย', 'ฉี่ปกติ')" class="w-full p-3.5 flex items-center justify-between text-left">
+          <button type="button" onclick="quickDailyLog(this, 'กิจกรรม & ขับถ่าย', 'ฉี่ปกติ', 'sub-pee')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-[#FAF8F3]">
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-[#EEF6FC] flex items-center justify-center"><i data-lucide="droplet" class="w-4 h-4 text-[#4A90E2]"></i></span>
-              <div><p class="text-sm font-semibold text-[#5C3D28]">ฉี่</p><p class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกสถานะปกติ</p></div>
+              <div>
+                <p class="text-sm font-semibold text-[#5C3D28]">ฉี่</p>
+                <p id="sub-pee" class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกสถานะปกติ</p>
+              </div>
             </div>
-            <i data-lucide="plus" class="w-4 h-4 text-[#9C7E68]"></i>
+            <span class="w-7 h-7 rounded-full bg-[#FAF8F3] border border-[#ECE5D8] flex items-center justify-center text-[#5C3D28]">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </span>
           </button>
-          <button onclick="quickCare('อาหาร & น้ำ', 'กินมื้ออาหาร')" class="w-full p-3.5 flex items-center justify-between text-left">
+          <button type="button" onclick="quickDailyLog(this, 'อาหาร & น้ำ', 'กินมื้ออาหาร', 'sub-meal')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-[#FAF8F3]">
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-[#FFF6E5] flex items-center justify-center"><i data-lucide="utensils" class="w-4 h-4 text-[#F5A04B]"></i></span>
-              <div><p class="text-sm font-semibold text-[#5C3D28]">มื้ออาหาร</p><p class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกมื้ออาหาร</p></div>
+              <div>
+                <p class="text-sm font-semibold text-[#5C3D28]">มื้ออาหาร</p>
+                <p id="sub-meal" class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกมื้ออาหาร</p>
+              </div>
             </div>
-            <i data-lucide="plus" class="w-4 h-4 text-[#9C7E68]"></i>
+            <span class="w-7 h-7 rounded-full bg-[#FAF8F3] border border-[#ECE5D8] flex items-center justify-center text-[#5C3D28]">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </span>
           </button>
-          <button onclick="quickCare('อาหาร & น้ำ', 'ดื่มน้ำปกติ')" class="w-full p-3.5 flex items-center justify-between text-left">
+          <button type="button" onclick="quickDailyLog(this, 'อาหาร & น้ำ', 'ดื่มน้ำปกติ', 'sub-water')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-[#FAF8F3]">
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-[#EEF8F9] flex items-center justify-center"><i data-lucide="cup-soda" class="w-4 h-4 text-[#3A9BA5]"></i></span>
-              <div><p class="text-sm font-semibold text-[#5C3D28]">น้ำ</p><p class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกการดื่มน้ำ</p></div>
+              <div>
+                <p class="text-sm font-semibold text-[#5C3D28]">น้ำ</p>
+                <p id="sub-water" class="text-xs text-[#9C7E68]">แตะเพื่อบันทึกการดื่มน้ำ</p>
+              </div>
             </div>
-            <i data-lucide="plus" class="w-4 h-4 text-[#9C7E68]"></i>
+            <span class="w-7 h-7 rounded-full bg-[#FAF8F3] border border-[#ECE5D8] flex items-center justify-center text-[#5C3D28]">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </span>
           </button>
-          <button onclick="openModal('modal-checkin')" class="w-full p-3.5 flex items-center justify-between text-left">
+          <button type="button" onclick="openModal('modal-checkin')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-[#FAF8F3]">
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-[#F4EFFB] flex items-center justify-center"><i data-lucide="stethoscope" class="w-4 h-4 text-[#8B68C7]"></i></span>
-              <div><p class="text-sm font-semibold text-[#5C3D28]">อาการและสัญญาณชีพ</p><p class="text-xs text-[#9C7E68]">บันทึกพฤติกรรมหรือความผิดปกติ</p></div>
+              <div>
+                <p class="text-sm font-semibold text-[#5C3D28]">อาการและสัญญาณชีพ</p>
+                <p class="text-xs text-[#9C7E68]">บันทึกพฤติกรรมหรือความผิดปกติ</p>
+              </div>
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-[#9C7E68]"></i>
           </button>
@@ -428,7 +473,7 @@
 
       <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
-          <p class="text-xs font-semibold text-[#9C7E68]">แตะเร็ว บันทึกเพิ่ม</p>
+          <p class="text-xs font-semibold text-[#9C7E68]">แตะเร็ว บันทึกเพิ่มสำหรับ <span id="care-pet-label" class="text-[#5C3D28] font-bold">น้อง</span></p>
           <span class="text-[11px] text-[#9C7E68] flex items-center gap-1">
             <span>เลื่อนดูเพิ่มเติม</span>
             <i data-lucide="arrow-right" class="w-3 h-3"></i>
@@ -567,6 +612,8 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Daily Checkin -->
   <div id="modal-checkin" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
     <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
@@ -649,42 +696,84 @@
     </div>
   </div>
 
+  <!-- Modal 2: Redesigned Health Record Form (Clean Mobile Layout, Fixed Calendar Alignment) -->
   <div id="modal-health" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
-    <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-3.5 shadow-xl">
+    <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
         <button onclick="closeModal('modal-health')" class="w-8 h-8 rounded-full bg-white border border-[#ECE5D8] flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4 text-[#5C3D28]"></i>
         </button>
-        <h3 class="text-base font-bold text-[#5C3D28]">เพิ่มบันทึกสมุดสุขภาพ</h3>
+        <h3 class="text-base font-bold text-[#5C3D28]">เพิ่มบันทึกสุขภาพ</h3>
         <div class="w-8"></div>
       </div>
-      <select id="h-type" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 outline-none">
-        <option value="weight">ชั่งน้ำหนัก</option>
-        <option value="flea_tick">ป้องกันเห็บหมัด</option>
-        <option value="vaccine">ฉีดวัคซีน</option>
-        <option value="deworm">ถ่ายพยาธิ</option>
-        <option value="checkup">ตรวจสุขภาพ / หาหมอ</option>
-      </select>
-      <input id="h-title" type="text" placeholder="หัวข้อ เช่น ชั่งน้ำหนัก / ป้องกันเห็บหมัด" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 outline-none" />
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="text-[11px] font-medium text-[#9C7E68] px-1">วันที่บันทึก</label>
-          <input id="h-date" type="date" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none mt-0.5" />
-        </div>
-        <div>
-          <label class="text-[11px] font-medium text-[#9C7E68] px-1">นัดรอบถัดไป (ถ้ามี)</label>
-          <input id="h-next" type="date" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none mt-0.5" />
+
+      <!-- Visual Type Selector Pills -->
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold text-[#5C3D28] px-1">เลือกประเภทบันทึก</p>
+        <input id="h-type" type="hidden" value="weight" />
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectHealthType('weight')" data-htype="weight" class="h-type-card bg-[#FFE18A] border border-[#F5A04B] rounded-2xl p-2.5 flex flex-col items-center gap-1 text-[#5C3D28]">
+            <i data-lucide="scale" class="w-4 h-4 text-[#805638]"></i>
+            <span class="text-[11px] font-bold">ชั่งน้ำหนัก</span>
+          </button>
+          <button type="button" onclick="selectHealthType('flea_tick')" data-htype="flea_tick" class="h-type-card bg-white border border-[#ECE5D8] rounded-2xl p-2.5 flex flex-col items-center gap-1 text-[#9C7E68]">
+            <i data-lucide="shield" class="w-4 h-4 text-[#805638]"></i>
+            <span class="text-[11px] font-semibold">หยดเห็บหมัด</span>
+          </button>
+          <button type="button" onclick="selectHealthType('vaccine')" data-htype="vaccine" class="h-type-card bg-white border border-[#ECE5D8] rounded-2xl p-2.5 flex flex-col items-center gap-1 text-[#9C7E68]">
+            <i data-lucide="syringe" class="w-4 h-4 text-[#4B8B6B]"></i>
+            <span class="text-[11px] font-semibold">ฉีดวัคซีน</span>
+          </button>
+          <button type="button" onclick="selectHealthType('deworm')" data-htype="deworm" class="h-type-card bg-white border border-[#ECE5D8] rounded-2xl p-2.5 flex flex-col items-center gap-1 text-[#9C7E68]">
+            <i data-lucide="pill" class="w-4 h-4 text-[#F5A04B]"></i>
+            <span class="text-[11px] font-semibold">ถ่ายพยาธิ</span>
+          </button>
+          <button type="button" onclick="selectHealthType('checkup')" data-htype="checkup" class="h-type-card bg-white border border-[#ECE5D8] rounded-2xl p-2.5 flex flex-col items-center gap-1 text-[#9C7E68]">
+            <i data-lucide="stethoscope" class="w-4 h-4 text-[#8B68C7]"></i>
+            <span class="text-[11px] font-semibold">ตรวจสุขภาพ</span>
+          </button>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <input id="h-weight" type="number" step="0.01" placeholder="น้ำหนัก (กก.)" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 outline-none" />
-        <input id="h-clinic" type="text" value="โรงพยาบาลสัตว์สมายเพ็ทส์" placeholder="คลินิก/โรงพยาบาล" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 outline-none" />
+
+      <div class="ios-card p-4 space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-[#805638] block mb-1">ชื่อรายการ</label>
+          <input id="h-title" type="text" placeholder="เช่น ชั่งน้ำหนักประจำเดือน / วัคซีนรวม" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-[#5C3D28] outline-none" />
+        </div>
+
+        <div id="h-weight-wrap">
+          <label class="text-xs font-semibold text-[#805638] block mb-1">น้ำหนักตัว (กิโลกรัม)</label>
+          <input id="h-weight" type="number" step="0.01" placeholder="เช่น 3.85" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-[#5C3D28] outline-none" />
+        </div>
+
+        <!-- Stacked Full-Width Date Pickers (Never overflows on iPhone) -->
+        <div class="space-y-2.5">
+          <div>
+            <label class="text-xs font-semibold text-[#805638] block mb-1">วันที่บันทึก</label>
+            <input id="h-date" type="date" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2 text-[#5C3D28] outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#805638] block mb-1">วันนัดครั้งถัดไป (ถ้ามี)</label>
+            <input id="h-next" type="date" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2 text-[#5C3D28] outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-[#805638] block mb-1">คลินิก / โรงพยาบาลสัตว์</label>
+          <input id="h-clinic" type="text" placeholder="เช่น โรงพยาบาลสัตว์สมายเพ็ทส์" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-[#5C3D28] outline-none" />
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-[#805638] block mb-1">ยี่ห้อยา / วัคซีน / หมายเหตุ</label>
+          <input id="h-brand" type="text" placeholder="เช่น Revolution Plus (Zoetis)" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-[#5C3D28] outline-none" />
+        </div>
       </div>
-      <input id="h-brand" type="text" placeholder="ยี่ห้อยา / วัคซีน (เช่น Revolution Zoetis)" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 outline-none" />
-      <button onclick="submitHealth()" class="btn-cta w-full py-3.5 text-sm">บันทึกลงสมุดสุขภาพ</button>
+
+      <button onclick="submitHealth()" class="btn-cta w-full py-3.5 text-sm shadow-sm">บันทึกลงสมุดสุขภาพ</button>
     </div>
   </div>
 
+  <!-- Modal 3: Add Care Modal -->
   <div id="modal-care" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
     <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
@@ -699,6 +788,7 @@
     </div>
   </div>
 
+  <!-- Modal 4: Expense Book (Fixed Mobile Date Input) -->
   <div id="modal-expense" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
     <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
@@ -715,19 +805,23 @@
         </div>
         <span class="w-11 h-11 rounded-2xl bg-[#FFF5D6] flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5 text-[#F5A04B]"></i></span>
       </div>
-      <div class="ios-card p-4 space-y-2.5">
+      <div class="ios-card p-4 space-y-3">
         <p class="text-xs font-bold text-[#5C3D28]">เพิ่มรายการใหม่</p>
-        <div class="grid grid-cols-2 gap-2">
-          <select id="ex-cat" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 font-medium outline-none">
+        <div>
+          <label class="text-[11px] font-medium text-[#9C7E68] block mb-1">หมวดหมู่</label>
+          <select id="ex-cat" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 font-medium text-[#5C3D28] outline-none">
             <option value="อาหารและขนม">อาหารและขนม</option>
             <option value="ค่ารักษา/วัคซีน">ค่ารักษา / วัคซีน / ยา</option>
             <option value="ทรายแมว/ของใช้">ทรายแมว / ของใช้</option>
             <option value="อาบน้ำตัดขน">อาบน้ำตัดขน</option>
           </select>
-          <input id="ex-date" type="date" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none" />
+        </div>
+        <div>
+          <label class="text-[11px] font-medium text-[#9C7E68] block mb-1">วันที่จ่าย</label>
+          <input id="ex-date" type="date" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2 text-[#5C3D28] outline-none" />
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <input id="ex-title" type="text" placeholder="ชื่อรายการ เช่น อาหารเปียก" class="col-span-2 w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
+          <input id="ex-title" type="text" placeholder="ชื่อรายการ" class="col-span-2 w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
           <input id="ex-amount" type="number" placeholder="บาท" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none" />
         </div>
         <input id="ex-note" type="text" placeholder="โน้ตรายละเอียดเพิ่มเติม (เช่น ยี่ห้อ, คลินิก, จำนวนซอง)..." class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
@@ -744,6 +838,24 @@
     </div>
   </div>
 
+  <!-- Modal 5: Moments History Album -->
+  <div id="modal-moments" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
+    <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between">
+        <button onclick="closeModal('modal-moments')" class="w-8 h-8 rounded-full bg-white border border-[#ECE5D8] flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4 text-[#5C3D28]"></i>
+        </button>
+        <h3 class="text-base font-bold text-[#5C3D28]">อัลบั้มโมเม้นท์ย้อนหลัง</h3>
+        <label class="w-8 h-8 rounded-full bg-[#FFE18A] flex items-center justify-center cursor-pointer">
+          <i data-lucide="camera" class="w-4 h-4 text-[#5C3D28]"></i>
+          <input type="file" accept="image/*" class="hidden" onchange="handleMomentUpload(event)" />
+        </label>
+      </div>
+      <div id="moments-gallery-grid" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Vet Summary -->
   <div id="modal-vet-summary" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
     <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
@@ -761,6 +873,7 @@
     </div>
   </div>
 
+  <!-- Modal 7: Manage Pets -->
   <div id="modal-pets" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
     <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
@@ -818,6 +931,7 @@
     </div>
   </div>
 
+  <!-- Modal 8: House & Share Link -->
   <div id="modal-house" class="fixed inset-0 bg-black/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
     <div class="bg-[#F7F4ED] w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
@@ -842,21 +956,26 @@
           </div>
         </div>
 
-        <div class="bg-[#FAF8F3] border border-[#EFE9DD] rounded-2xl p-3 flex items-center justify-between">
-          <div>
-            <p class="text-[11px] text-[#9C7E68]">รหัสเชิญเข้าบ้าน (ส่งให้เจ้าของร่วม)</p>
-            <p id="house-invite-code" class="text-base font-bold tracking-widest text-[#805638] mt-0.5">-</p>
+        <div class="bg-[#FAF8F3] border border-[#EFE9DD] rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-[#9C7E68]">รหัสเชิญเข้าบ้าน</p>
+              <p id="house-invite-code" class="text-base font-bold tracking-widest text-[#805638] mt-0.5">-</p>
+            </div>
+            <button onclick="copyInviteCode()" class="ios-pill px-3 py-1.5 text-xs font-semibold text-[#5C3D28] flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-[#805638]"></i>
+              <span>คัดลอกรหัส</span>
+            </button>
           </div>
-          <button onclick="copyInviteCode()" class="ios-pill px-3.5 py-2 text-xs font-semibold text-[#5C3D28] flex items-center gap-1.5">
-            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#F5A04B]"></i>
-            <span>คัดลอกรหัส</span>
+          <button onclick="copyInviteLink()" class="btn-cta w-full py-2.5 text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+            <span>คัดลอกลิงก์เชิญเข้าบ้านอัตโนมัติ</span>
           </button>
         </div>
       </div>
 
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3D28]">เพิ่มเจ้าของร่วมด้วยอีเมล Google</p>
-        <p class="text-[11px] text-[#9C7E68]">เมื่ออีกฝ่ายล็อกอินด้วยบัญชี Google นี้ จะเห็นน้อง ๆ และบันทึกทั้งหมดร่วมกันทันที</p>
         <div class="flex gap-2">
           <input id="invite-email-input" type="email" placeholder="example@gmail.com" class="flex-1 bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
           <button onclick="inviteMember()" class="btn-cta px-4 py-2.5 text-xs shrink-0">เพิ่มสิทธิ์</button>
@@ -879,13 +998,21 @@
   </div>
 
 <script>
-  // Strict Mobile Zoom Lock (iOS Safari Pinch & Double-Tap Prevention)
+  // Strict Mobile Zoom Lock
   document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('touchmove', (e) => {
     if (e.touches && e.touches.length > 1) e.preventDefault();
   }, { passive: false });
+
+  // Capture ?join=INVITE_CODE from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlJoinCode = (urlParams.get('join') || '').trim().toUpperCase();
+  if (urlJoinCode) {
+    localStorage.setItem('nilin_pending_join', urlJoinCode);
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
 
   const CARE_CATEGORIES = ['ทั้งหมด', 'อาหาร & น้ำ', 'กิจกรรม & ขับถ่าย', 'กรูมมิ่ง & อนามัย', 'การแพทย์'];
   const EXPENSE_CATEGORIES = ['ทั้งหมด', 'อาหารและขนม', 'ค่ารักษา/วัคซีน', 'ทรายแมว/ของใช้', 'อาบน้ำตัดขน'];
@@ -931,7 +1058,8 @@
     checkins: [],
     careLogs: [],
     healthRecords: [],
-    expenses: []
+    expenses: [],
+    moments: []
   };
 
   let weightChartInstance = null;
@@ -996,6 +1124,33 @@
     }
   }
 
+  function selectHealthType(type) {
+    document.getElementById('h-type').value = type;
+    const defaultTitles = {
+      weight: 'ชั่งน้ำหนักประจำเดือน',
+      flea_tick: 'หยดยาป้องกันเห็บหมัด',
+      vaccine: 'ฉีดวัคซีน',
+      deworm: 'ถ่ายพยาธิ',
+      checkup: 'ตรวจสุขภาพ'
+    };
+    const titleInput = document.getElementById('h-title');
+    if (!titleInput.value || Object.values(defaultTitles).includes(titleInput.value)) {
+      titleInput.value = defaultTitles[type] || '';
+    }
+    document.getElementById('h-weight-wrap').classList.toggle('hidden', type !== 'weight' && type !== 'checkup');
+    document.querySelectorAll('.h-type-card').forEach(btn => {
+      const active = btn.getAttribute('data-htype') === type;
+      btn.className = active
+        ? 'h-type-card bg-[#FFE18A] border border-[#F5A04B] rounded-2xl p-2.5 flex flex-col items-center gap-1 text-[#5C3D28]'
+        : 'h-type-card bg-white border border-[#ECE5D8] rounded-2xl p-2.5 flex flex-col items-center gap-1 text-[#9C7E68]';
+    });
+  }
+
+  function openHealthModalPreset(type) {
+    selectHealthType(type);
+    openModal('modal-health');
+  }
+
   async function loadData() {
     document.getElementById('h-date').value = todayStr();
     document.getElementById('ex-date').value = todayStr();
@@ -1016,8 +1171,33 @@
           if (!data.authenticated) {
             appState.userEmail = '';
             localStorage.removeItem('nilin_user_email');
-          } else if (appState.pets.length > 0 && !appState.pets.some(p => p.id === appState.activePetId)) {
-            appState.activePetId = appState.pets[0].id;
+          } else {
+            // Check if there's a pending join code from an invite link while already logged in
+            const pendingJoin = localStorage.getItem('nilin_pending_join');
+            if (pendingJoin) {
+              localStorage.removeItem('nilin_pending_join');
+              const joinRes = await fetch('/api/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  action: 'join_house',
+                  payload: {
+                    invite_code: pendingJoin,
+                    user_email: appState.userEmail,
+                    user_name: data.currentUser ? data.currentUser.name : ''
+                  }
+                })
+              }).then(r => r.json());
+              if (joinRes && joinRes.ok && joinRes.house) {
+                appState.activeHouseId = joinRes.house.id;
+                localStorage.setItem('nilin_active_house', String(joinRes.house.id));
+                return loadData();
+              }
+            }
+
+            if (appState.pets.length > 0 && !appState.pets.some(p => p.id === appState.activePetId)) {
+              appState.activePetId = appState.pets[0].id;
+            }
           }
         }
       }
@@ -1043,12 +1223,22 @@
   }
 
   async function handleGoogleCredentialResponse(response) {
-    const result = await pushAction('google_login', { credential: response.credential });
+    const pendingJoin = localStorage.getItem('nilin_pending_join') || '';
+    const result = await pushAction('google_login', {
+      credential: response.credential,
+      join_code: pendingJoin
+    });
     if (result && result.ok && result.user) {
+      localStorage.removeItem('nilin_pending_join');
       appState.userEmail = result.user.email;
-      appState.activeHouseId = 0;
       localStorage.setItem('nilin_user_email', result.user.email);
-      localStorage.removeItem('nilin_active_house');
+      if (result.joinedHouseId) {
+        appState.activeHouseId = result.joinedHouseId;
+        localStorage.setItem('nilin_active_house', String(result.joinedHouseId));
+      } else {
+        appState.activeHouseId = 0;
+        localStorage.removeItem('nilin_active_house');
+      }
       await loadData();
     }
   }
@@ -1071,6 +1261,15 @@
   }
 
   function renderGoogleSignInGate() {
+    const pendingJoin = localStorage.getItem('nilin_pending_join');
+    const banner = document.getElementById('gate-invite-banner');
+    if (pendingJoin && banner) {
+      banner.classList.remove('hidden');
+      document.getElementById('gate-invite-code-label').innerText = pendingJoin;
+    } else if (banner) {
+      banner.classList.add('hidden');
+    }
+
     const slot = document.getElementById('gate-google-btn-slot');
     if (!slot || !appState.googleClientId) return;
 
@@ -1158,6 +1357,7 @@
     const user = appState.currentUser;
 
     document.getElementById('active-pet-name').innerText = pet.name;
+    document.getElementById('care-pet-label').innerText = pet.name;
     document.getElementById('active-pet-meta').innerText = `${pet.species || 'แมว'} · เพศ${pet.gender || 'เมีย'} · ${pet.is_neutered ? 'ทำหมันแล้ว' : 'ยังไม่ทำหมัน'}`;
     document.getElementById('top-house-name').innerText = house.name;
     document.getElementById('more-house-name').innerText = house.name;
@@ -1237,7 +1437,44 @@
     const upcoming = petHealth.filter(r => r.next_due_date);
     const petCheckins = appState.checkins.filter(c => c.pet_id === pet.id);
     document.getElementById('checkin-count-badge').innerText = `${petCheckins.length} ครั้ง`;
+    document.getElementById('streak-count').innerText = `${petCheckins.length} วัน`;
 
+    // Persistent Moments Preview + Gallery
+    const petMoments = (appState.moments || []).filter(m => m.pet_id === pet.id);
+    document.getElementById('moment-count-badge').innerText = `ดูอัลบั้ม (${petMoments.length})`;
+    const momentPreview = document.getElementById('moment-preview');
+    if (petMoments.length > 0) {
+      const latestMoment = petMoments[0];
+      momentPreview.innerHTML = `
+        <img src="${latestMoment.image_data}" onclick="openModal('modal-moments')" class="w-14 h-14 rounded-xl object-cover border border-[#FFE18A] cursor-pointer shrink-0" />
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-sm text-[#5C3D28] truncate">โมเม้นท์ล่าสุดของ ${pet.name}</p>
+          <p class="text-xs text-[#9C7E68]">บันทึกเมื่อ ${latestMoment.moment_date} · แตะเพื่อดูทั้งหมด</p>
+        </div>`;
+    } else {
+      momentPreview.innerHTML = `
+        <div class="w-12 h-12 rounded-xl bg-[#FFF5D6] flex items-center justify-center shrink-0">
+          <i data-lucide="camera" class="w-5 h-5 text-[#F5A04B]"></i>
+        </div>
+        <div>
+          <p class="font-semibold text-sm text-[#5C3D28]">วันนี้น้องน่ารักแค่ไหน?</p>
+          <p class="text-xs text-[#9C7E68]">ถ่ายภาพโพลารอยด์วันละ 1 ใบ เก็บไว้ดูย้อนหลัง</p>
+        </div>`;
+    }
+
+    document.getElementById('moments-gallery-grid').innerHTML = petMoments.map(m => `
+      <div class="ios-card p-2.5 space-y-2">
+        <div class="aspect-square rounded-2xl overflow-hidden bg-[#FAF8F3]">
+          <img src="${m.image_data}" class="w-full h-full object-cover" />
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-semibold text-[#805638]">${m.moment_date}</span>
+          <button onclick="deleteMoment(${m.id})" class="text-[11px] text-[#D9534F]">ลบ</button>
+        </div>
+      </div>
+    `).join('') || '<div class="col-span-2 ios-card p-8 text-center text-xs text-[#9C7E68]">ยังไม่มีรูปถ่ายโมเม้นท์ของน้อง</div>';
+
+    // Upcoming Card
     const homeUp = document.getElementById('home-upcoming-card');
     if (upcoming.length > 0) {
       const item = upcoming[0];
@@ -1271,6 +1508,16 @@
       </div>
     `).join('') || '<p class="p-4 text-xs text-[#9C7E68]">ไม่มีรายการนัดถัดไป</p>';
 
+    // Today's Quick Daily Counters in Health Tab
+    const petCare = appState.careLogs.filter(c => c.pet_id === pet.id);
+    const todayCare = petCare.filter(c => c.log_date === todayStr());
+    const countTask = (t) => todayCare.filter(c => c.task_name === t).length;
+    document.getElementById('sub-poop').innerText = countTask('อึปกติ') > 0 ? `วันนี้บันทึกแล้ว ${countTask('อึปกติ')} ครั้ง` : 'แตะเพื่อบันทึกสถานะปกติ';
+    document.getElementById('sub-pee').innerText = countTask('ฉี่ปกติ') > 0 ? `วันนี้บันทึกแล้ว ${countTask('ฉี่ปกติ')} ครั้ง` : 'แตะเพื่อบันทึกสถานะปกติ';
+    document.getElementById('sub-meal').innerText = countTask('กินมื้ออาหาร') > 0 ? `วันนี้บันทึกแล้ว ${countTask('กินมื้ออาหาร')} ครั้ง` : 'แตะเพื่อบันทึกมื้ออาหาร';
+    document.getElementById('sub-water').innerText = countTask('ดื่มน้ำปกติ') > 0 ? `วันนี้บันทึกแล้ว ${countTask('ดื่มน้ำปกติ')} ครั้ง` : 'แตะเพื่อบันทึกการดื่มน้ำ';
+
+    // Health Timeline
     const iconMap = {
       weight: { icon: 'scale', bg: 'bg-[#EEF4FA]', color: 'text-[#4A90E2]' },
       vaccine: { icon: 'syringe', bg: 'bg-[#EEF5F0]', color: 'text-[#4B8B6B]' },
@@ -1283,21 +1530,25 @@
     document.getElementById('health-timeline').innerHTML = petHealth.map(h => {
       const style = iconMap[h.record_type] || iconMap.checkup;
       return `
-        <div class="p-3.5 flex items-center justify-between">
-          <div class="flex items-center gap-3">
+        <div class="p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
             <span class="w-10 h-10 rounded-xl ${style.bg} flex items-center justify-center shrink-0">
               <i data-lucide="${style.icon}" class="w-4 h-4 ${style.color}"></i>
             </span>
-            <div>
-              <p class="font-semibold text-sm text-[#5C3D28]">${h.title}</p>
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-[#5C3D28] truncate">${h.title}</p>
               <p class="text-xs text-[#9C7E68]">${h.record_date} ${h.clinic_name ? '· ' + h.clinic_name : ''}</p>
               ${h.medicine_brand ? `<p class="text-[11px] text-[#805638] font-medium mt-0.5">${h.medicine_brand}</p>` : ''}
             </div>
           </div>
-          ${h.weight_kg ? `<span class="text-sm font-bold text-[#5C3D28]">${h.weight_kg} กก.</span>` : `<i data-lucide="chevron-right" class="w-4 h-4 text-[#9C7E68]"></i>`}
+          <div class="flex items-center gap-2 shrink-0">
+            ${h.weight_kg ? `<span class="text-sm font-bold text-[#5C3D28]">${h.weight_kg} กก.</span>` : ''}
+            <button onclick="deleteHealth(${h.id})" class="text-[11px] text-[#D9534F] px-1.5 py-1">ลบ</button>
+          </div>
         </div>`;
     }).join('') || '<p class="p-4 text-xs text-[#9C7E68]">ยังไม่มีบันทึกสุขภาพสำหรับน้องตัวนี้</p>';
 
+    // Weight Chart
     const weights = petHealth.filter(h => h.weight_kg).sort((a, b) => a.record_date.localeCompare(b.record_date));
     if (weights.length > 0) {
       const latest = weights[weights.length - 1].weight_kg;
@@ -1316,6 +1567,7 @@
     }
     renderWeightChart(weights);
 
+    // Care Modal & Care Logs (Strictly Filtered for Active Pet)
     document.getElementById('care-cat-tabs').innerHTML = CARE_CATEGORIES.map(cat => `
       <button onclick="setCareCategory('${cat}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${activeCareCategory === cat ? 'bg-[#805638] text-white' : 'bg-white border border-[#ECE5D8] text-[#9C7E68]'}">
         ${cat}
@@ -1330,27 +1582,27 @@
       </button>
     `).join('');
 
-    const petCare = appState.careLogs.filter(c => c.pet_id === pet.id);
     document.getElementById('care-count-label').innerText = `${petCare.length} รายการ`;
     document.getElementById('care-log-list').innerHTML = petCare.map(c => `
-      <div class="ios-card p-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
+      <div class="ios-card p-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
           <span class="w-9 h-9 rounded-xl bg-[#EEF5F0] flex items-center justify-center shrink-0">
             <i data-lucide="check" class="w-4 h-4 text-[#4B8B6B]"></i>
           </span>
-          <div>
-            <p class="font-semibold text-sm text-[#5C3D28]">${c.task_name}</p>
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-[#5C3D28] truncate">${c.task_name}</p>
             <p class="text-xs text-[#9C7E68]">${c.category} · ${c.log_date}</p>
           </div>
         </div>
-        <span class="text-[11px] bg-[#FAF8F3] border border-[#ECE5D8] text-[#805638] px-2.5 py-1 rounded-full font-medium">บันทึกแล้ว</span>
+        <button onclick="deleteCare(${c.id})" class="text-[11px] text-[#D9534F] px-2 py-1 shrink-0">ลบ</button>
       </div>
     `).join('') || `
       <div class="ios-card p-8 text-center space-y-1">
-        <p class="text-sm font-semibold text-[#5C3D28]">วันนี้ยังไม่มีแผนดูแล</p>
-        <p class="text-xs text-[#9C7E68]">แตะปุ่ม + ด้านบนเพื่อเพิ่มรายการดูแล</p>
+        <p class="text-sm font-semibold text-[#5C3D28]">ยังไม่มีบันทึกการดูแลของ ${pet.name}</p>
+        <p class="text-xs text-[#9C7E68]">แตะปุ่มด้านบนเพื่อบันทึกการดูแลได้เลย</p>
       </div>`;
 
+    // Expense Book (Strictly Filtered for Active Pet)
     const petExp = appState.expenses.filter(e => e.pet_id === pet.id);
     const total = petExp.reduce((sum, e) => sum + Number(e.amount), 0);
     document.getElementById('total-expense-badge').innerText = `ยอดรวม ${total.toLocaleString()} บาท`;
@@ -1384,6 +1636,7 @@
       </div>
     `).join('') || '<div class="ios-card p-6 text-center text-xs text-[#9C7E68]">ยังไม่มีรายการค่าใช้จ่ายในหมวดนี้</div>';
 
+    // Pet List
     document.getElementById('pet-list').innerHTML = appState.pets.map(p => `
       <div class="p-3.5 rounded-2xl border ${p.id === pet.id ? 'bg-[#FFF5D6] border-[#F5A04B]' : 'bg-white border-[#ECE5D8]'} flex items-center justify-between gap-2">
         <div onclick="selectPet(${p.id})" class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
@@ -1417,7 +1670,7 @@
 น้ำหนักล่าสุด: ${weights.length ? weights[weights.length - 1].weight_kg + ' กก.' : '-'}
 ----------------------------------------
 ประวัติวัคซีนและการรักษา:
-${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.weight_kg + ' กก.)' : ''}${h.medicine_brand ? ' [' + h.medicine_brand + ']' : ''}`).join('\n')}`;
+${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.weight_kg + ' กก.)' : ''}${h.medicine_brand ? ' [' + h.medicine_brand + ']' : ''}`).join('\n') || '- ยังไม่มีรายการ'}`;
 
     lucide.createIcons();
   }
@@ -1498,21 +1751,44 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
   }
 
   function submitHealth() {
+    const type = document.getElementById('h-type').value;
+    const title = document.getElementById('h-title').value.trim();
+    const weightVal = parseFloat(document.getElementById('h-weight').value);
     closeModal('modal-health');
+    document.getElementById('h-title').value = '';
+    document.getElementById('h-weight').value = '';
+    document.getElementById('h-next').value = '';
+    document.getElementById('h-brand').value = '';
     pushAction('add_health', {
       pet_id: appState.activePetId,
-      record_type: document.getElementById('h-type').value,
-      title: document.getElementById('h-title').value || 'บันทึกสุขภาพ',
+      record_type: type,
+      title: title || (type === 'weight' ? 'ชั่งน้ำหนัก' : 'บันทึกสุขภาพ'),
       record_date: document.getElementById('h-date').value || todayStr(),
       next_due_date: document.getElementById('h-next').value || null,
-      weight_kg: parseFloat(document.getElementById('h-weight').value) || null,
-      clinic_name: document.getElementById('h-clinic').value,
-      medicine_brand: document.getElementById('h-brand').value
+      weight_kg: isNaN(weightVal) ? null : weightVal,
+      clinic_name: document.getElementById('h-clinic').value.trim(),
+      medicine_brand: document.getElementById('h-brand').value.trim()
     });
+  }
+
+  function deleteHealth(id) {
+    if (!confirm('ลบรายการบันทึกสุขภาพนี้ใช่ไหม?')) return;
+    pushAction('delete_health', { id });
   }
 
   function quickCare(category, task_name) {
     pushAction('add_care', { pet_id: appState.activePetId, category, task_name, log_date: todayStr() });
+  }
+
+  async function quickDailyLog(btn, category, task_name, subId) {
+    const subEl = document.getElementById(subId);
+    if (subEl) subEl.innerText = 'กำลังบันทึก...';
+    await pushAction('add_care', { pet_id: appState.activePetId, category, task_name, log_date: todayStr() });
+  }
+
+  function deleteCare(id) {
+    if (!confirm('ลบรายการดูแลนี้ใช่ไหม?')) return;
+    pushAction('delete_care', { id });
   }
 
   function submitExpense() {
@@ -1536,6 +1812,40 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
   function deleteExpense(id) {
     if (!confirm('ลบรายการค่าใช้จ่ายนี้ใช่ไหม?')) return;
     pushAction('delete_expense', { id });
+  }
+
+  // Compress image & save permanently to D1
+  function handleMomentUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxSize = 640;
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+        else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        pushAction('add_moment', {
+          pet_id: appState.activePetId,
+          moment_date: todayStr(),
+          image_data: compressedDataUrl,
+          caption: ''
+        });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function deleteMoment(id) {
+    if (!confirm('ลบรูปโมเม้นท์นี้ใช่ไหม?')) return;
+    pushAction('delete_moment', { id });
   }
 
   function submitNewPet() {
@@ -1644,19 +1954,11 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     alert(`คัดลอกรหัสเข้าบ้าน "${code}" เรียบร้อยแล้ว`);
   }
 
-  function handleMomentUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      document.getElementById('moment-preview').innerHTML = `
-        <img src="${reader.result}" class="w-14 h-14 rounded-xl object-cover border border-[#FFE18A]" />
-        <div>
-          <p class="font-semibold text-sm text-[#5C3D28]">บันทึกโมเม้นท์วันนี้เรียบร้อย</p>
-          <p class="text-xs text-[#9C7E68]">${todayStr()}</p>
-        </div>`;
-    };
-    reader.readAsDataURL(file);
+  function copyInviteLink() {
+    const code = document.getElementById('house-invite-code').innerText;
+    const inviteUrl = `${window.location.origin}/?join=${encodeURIComponent(code)}`;
+    navigator.clipboard.writeText(inviteUrl);
+    alert(`คัดลอกลิงก์เชิญเข้าบ้านเรียบร้อยแล้ว:\n${inviteUrl}\n\nส่งลิงก์นี้ให้เจ้าของร่วม เมื่อกดลิงก์และล็อกอิน Google จะเข้าบ้านให้อัตโนมัติทันที`);
   }
 
   function copyVetSummary() {
