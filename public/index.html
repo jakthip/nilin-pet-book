@@ -404,7 +404,7 @@
         </div>
       </div>
 
-      <button onclick="openCareFormPreset('อาหาร & น้ำ', 'ให้อาหาร')" class="w-full ios-pill px-4 py-3 flex items-center gap-2.5 text-left">
+      <button onclick="openCareScheduler()" class="w-full ios-pill px-4 py-3 flex items-center gap-2.5 text-left">
         <i data-lucide="plus-circle" class="w-4 h-4 text-[#C97A3D] shrink-0"></i>
         <span class="text-xs font-bold text-[#5C3B24]">ตั้งเวลาอาหาร ยา หรือกิจกรรม</span>
       </button>
@@ -1983,17 +1983,30 @@
     }
   }
 
+  function openCareScheduler() {
+    const pet = activePet();
+    if (!pet) {
+      showToast('ยังไม่พบสัตว์เลี้ยงที่กำลังใช้งาน');
+      return;
+    }
+    openCareFormPreset('อาหาร & น้ำ', 'ให้อาหาร');
+  }
+
   function openCareFormPreset(cat, taskName) {
     selectedCareFormCat = cat || 'อาหาร & น้ำ';
     selectedCareFormTask = taskName || 'ให้อาหาร';
     activeCareCategory = 'ทั้งหมด';
     careGoalCount = 1;
-    document.getElementById('care-goal-val').innerText = '1';
-    document.getElementById('care-form-name').value = selectedCareFormTask;
-    document.getElementById('care-form-selected-preview').innerText = selectedCareFormTask;
-    document.getElementById('care-form-today-label').innerText = `วันนี้ (${formatFullThaiDate(todayStr())})`;
+    const goalEl = document.getElementById('care-goal-val');
+    const nameEl = document.getElementById('care-form-name');
+    const previewEl = document.getElementById('care-form-selected-preview');
+    const todayEl = document.getElementById('care-form-today-label');
+    if (goalEl) goalEl.innerText = '1';
+    if (nameEl) nameEl.value = selectedCareFormTask;
+    if (previewEl) previewEl.innerText = selectedCareFormTask;
+    if (todayEl) todayEl.innerText = `วันนี้ (${formatFullThaiDate(todayStr())})`;
     closeModal('modal-daily-detail');
-    openModal('modal-care');
+    requestAnimationFrame(() => openModal('modal-care'));
   }
 
   async function handlePetAvatarUpload(e) {
@@ -2990,7 +3003,7 @@
                     <i data-lucide="${iconSpec.icon}" class="w-4 h-4 ${iconSpec.color}"></i>
                   </span>
                   <div class="min-w-0">
-                    <p class="font-bold text-sm text-[#331F12] truncate">${c.task_name}</p>
+                    <p class="font-bold text-sm text-[#331F12] leading-snug whitespace-normal break-words">${c.task_name}</p>
                     <p class="text-xs text-[#8C7360] mt-0.5">${c.category} · ${thaiDate}</p>
                   </div>
                 </div>
