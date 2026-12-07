@@ -2185,22 +2185,35 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, payload })
       });
-      const result = await res.json();
-      if (!result.ok && result.error) {
-        await showConfirmDialog({ title: 'แจ้งเตือน', message: result.error, confirmText: 'ตกลง', singleButton: true });
+      let result;
+      try {
+        result = await res.json();
+      } catch (_) {
+        throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง');
+      }
+      if (!res.ok || !result.ok) {
+        await showConfirmDialog({
+          title: 'บันทึกไม่สำเร็จ',
+          message: result.error || `เกิดข้อผิดพลาดจากเซิร์ฟเวอร์ (${res.status})`,
+          confirmText: 'ตกลง',
+          singleButton: true
+        });
+        return { ok: false, error: result.error || `HTTP ${res.status}` };
       }
       await loadData();
       return result;
     } catch (e) {
       renderAll();
       await showConfirmDialog({
-          title: 'เชื่อมต่อไม่สำเร็จ',
-          message: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
-          confirmText: 'ตกลง',
-          singleButton: true
-        });
-        return { ok: false, error: e && e.message ? e.message : 'network_error' };
-      }
+        title: 'เชื่อมต่อไม่สำเร็จ',
+        message: e && e.message && e.message !== 'Failed to fetch'
+          ? e.message
+          : 'ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
+        confirmText: 'ตกลง',
+        singleButton: true
+      });
+      return { ok: false, error: e && e.message ? e.message : 'network_error' };
+    }
   }
 
   async function handleGoogleCredentialResponse(response) {
@@ -3281,18 +3294,10 @@ ${petHealth.map(h => `- ${formatFullThaiDate(h.record_date)}: ${h.title}${h.weig
       danger: true
     });
     if (!ok) return;
-    if ((category || '').includes('สุขภาพ')) {
-      await fetch('/api/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'delete_checkin',
-          payload: { pet_id: appState.activePetId, checkin_date: logDate }
-        })
-      });
-    }
-    await pushAction('delete_care', { id });
-    showToast('ลบรายการดูแลเรียบร้อยแล้ว');
+    const result = (category || '').includes('สุขภาพ')
+      ? await pushAction('delete_checkin', { pet_id: appState.activePetId, checkin_date: logDate })
+      : await pushAction('delete_care', { id });
+    if (result && result.ok) showToast('ลบรายการดูแลเรียบร้อยแล้ว');
   }
 
   async function submitExpense() {
