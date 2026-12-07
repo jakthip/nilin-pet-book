@@ -8,7 +8,7 @@
   <title>สมุดสัตว์เลี้ยง | Pet Care Book</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icon.png" />
-  <meta name="theme-color" content="#F4ECE1" />
+  <meta name="theme-color" content="#F3EAE0" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -19,16 +19,14 @@
   <style>
     :root {
       --bg-canvas: #F3EAE0;
-      --surface-glass: rgba(255, 255, 255, 0.64);
-      --surface-glass-strong: rgba(255, 252, 248, 0.82);
+      --surface-glass: rgba(255, 255, 255, 0.72);
       --ink-primary: #331F12;
       --ink-brand: #5C3B24;
       --ink-muted: #8C7360;
       --brown-deep: #5C3B24;
       --brown-mid: #805638;
       --caramel-accent: #C97A3D;
-      --latte-tint: rgba(128, 86, 56, 0.10);
-      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.85);
       --glass-outer-ring: rgba(92, 59, 36, 0.10);
     }
     * {
@@ -45,7 +43,7 @@
       background-image:
         radial-gradient(at 10% 6%, rgba(201, 122, 61, 0.16) 0px, transparent 48%),
         radial-gradient(at 88% 14%, rgba(128, 86, 56, 0.14) 0px, transparent 52%),
-        radial-gradient(at 48% 58%, rgba(255, 255, 255, 0.75) 0px, transparent 60%),
+        radial-gradient(at 48% 58%, rgba(255, 255, 255, 0.78) 0px, transparent 60%),
         radial-gradient(at 85% 88%, rgba(184, 134, 92, 0.16) 0px, transparent 50%);
       background-attachment: fixed;
       color: var(--ink-primary);
@@ -70,7 +68,7 @@
     }
     /* iOS 27 Liquid Glass Surface */
     .ios-card {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(255, 251, 246, 0.52));
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.80), rgba(255, 251, 246, 0.62));
       backdrop-filter: blur(24px) saturate(185%);
       -webkit-backdrop-filter: blur(24px) saturate(185%);
       border: 1px solid var(--glass-border);
@@ -78,14 +76,14 @@
       box-shadow:
         0 8px 24px -4px rgba(51, 31, 18, 0.08),
         0 1px 2px rgba(51, 31, 18, 0.04),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.94),
         inset 0 0 0 1px var(--glass-outer-ring);
     }
     .ios-pill {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 250, 244, 0.56));
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 250, 244, 0.64));
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.88);
       border-radius: 9999px;
       box-shadow:
         0 4px 12px rgba(51, 31, 18, 0.06),
@@ -95,20 +93,20 @@
     }
     .ios-pill:active { transform: scale(0.98); }
     .ios-dock {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(248, 240, 230, 0.66));
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(248, 240, 230, 0.74));
       backdrop-filter: blur(28px) saturate(200%);
       -webkit-backdrop-filter: blur(28px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
         0 14px 36px rgba(51, 31, 18, 0.16),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
         inset 0 0 0 1px rgba(92, 59, 36, 0.12);
     }
     .ios-modal-sheet {
-      background: linear-gradient(160deg, rgba(247, 240, 232, 0.92), rgba(241, 231, 220, 0.88));
+      background: linear-gradient(160deg, rgba(249, 243, 236, 0.95), rgba(242, 233, 223, 0.92));
       backdrop-filter: blur(30px) saturate(190%);
       -webkit-backdrop-filter: blur(30px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow:
         0 20px 48px rgba(38, 22, 12, 0.22),
         inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -141,14 +139,17 @@
       object-fit: contain;
       filter: drop-shadow(0 5px 10px rgba(51, 31, 18, 0.18));
     }
+    /* Custom Range Slider with Fill Track */
     input[type="range"].minimal-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
-      background: rgba(92, 59, 36, 0.16);
+      height: 8px;
+      background: rgba(92, 59, 36, 0.14);
       border-radius: 999px;
       outline: none;
+      position: relative;
+      z-index: 2;
     }
     input[type="range"].minimal-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -157,32 +158,32 @@
       height: 26px;
       border-radius: 50%;
       background: #FFFFFF;
-      border: 3px solid var(--brown-deep);
-      box-shadow: 0 3px 10px rgba(51, 31, 18, 0.25);
+      border: 3.5px solid var(--brown-deep);
+      box-shadow: 0 3px 10px rgba(51, 31, 18, 0.28);
       cursor: pointer;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Swipe-to-Delete Row */
+    /* Swipe-to-Delete Row (Opaque foreground so red never bleeds through) */
     .swipe-wrapper {
       position: relative;
       overflow: hidden;
       border-radius: 22px;
       touch-action: pan-y;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 4px 14px rgba(51, 31, 18, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      background: #FAF5EE;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 14px rgba(51, 31, 18, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     .swipe-delete-bg {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 84px;
+      top: 1px;
+      right: 1px;
+      bottom: 1px;
+      width: 82px;
       background: linear-gradient(145deg, #D9534F, #B83B37);
       color: #FFFFFF;
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -190,21 +191,43 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      border-top-right-radius: 22px;
-      border-bottom-right-radius: 22px;
+      border-top-right-radius: 21px;
+      border-bottom-right-radius: 21px;
+      z-index: 1;
+    }
+    .swipe-wrapper.swiping .swipe-delete-bg {
+      display: flex;
     }
     .swipe-content {
       position: relative;
       z-index: 2;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 251, 246, 0.72));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: linear-gradient(145deg, #FFFDF9, #F9F2E9);
       transition: transform 0.2s ease-out;
       will-change: transform;
+      border-radius: 21px;
     }
   </style>
 </head>
 <body>
+
+  <!-- ==================== GLOBAL IOS GLASS DIALOG & TOAST ==================== -->
+  <div id="ios-dialog-overlay" class="fixed inset-0 bg-[#26160C]/40 backdrop-blur-xs hidden items-center justify-center z-[100] p-5">
+    <div class="ios-modal-sheet w-full max-w-xs rounded-3xl p-5 text-center space-y-4">
+      <div id="ios-dialog-icon-wrap" class="w-12 h-12 rounded-2xl bg-[#5C3B24]/10 mx-auto flex items-center justify-center">
+        <i id="ios-dialog-icon" data-lucide="info" class="w-6 h-6 text-[#5C3B24]"></i>
+      </div>
+      <div class="space-y-1">
+        <h4 id="ios-dialog-title" class="text-base font-bold text-[#331F12]">แจ้งเตือน</h4>
+        <p id="ios-dialog-message" class="text-xs text-[#8C7360] leading-relaxed whitespace-pre-line"></p>
+      </div>
+      <div id="ios-dialog-buttons" class="grid grid-cols-2 gap-2.5 pt-1"></div>
+    </div>
+  </div>
+
+  <div id="ios-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[110] hidden items-center gap-2 ios-dock px-4 py-2.5 rounded-full text-xs font-bold text-[#331F12] shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#5C3B24] shrink-0"></i>
+    <span id="ios-toast-text">บันทึกเรียบร้อย</span>
+  </div>
 
   <!-- ==================== GATE 1: GOOGLE LOGIN ==================== -->
   <div id="auth-gate-screen" class="min-h-screen max-w-md mx-auto px-5 flex flex-col justify-center items-center text-center">
@@ -254,18 +277,18 @@
       </div>
 
       <div class="space-y-2.5">
-        <input id="onboard-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น นิลิน, เต้าหู้..." class="w-full bg-white/70 border border-white/80 rounded-2xl px-4 py-3 outline-none" />
+        <input id="onboard-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น นิลิน, เต้าหู้..." class="w-full bg-white/75 border border-white rounded-2xl px-4 py-3 outline-none" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="onboard-pet-species" class="bg-white/70 border border-white/80 rounded-2xl px-3 py-2.5 outline-none">
+          <select id="onboard-pet-species" class="bg-white/75 border border-white rounded-2xl px-3 py-2.5 outline-none">
             <option value="แมว">แมว</option>
             <option value="สุนัข">สุนัข</option>
             <option value="สัตว์เลี้ยงอื่นๆ">อื่นๆ</option>
           </select>
-          <select id="onboard-pet-gender" class="bg-white/70 border border-white/80 rounded-2xl px-3 py-2.5 outline-none">
+          <select id="onboard-pet-gender" class="bg-white/75 border border-white rounded-2xl px-3 py-2.5 outline-none">
             <option value="เมีย">เพศเมีย</option>
             <option value="ผู้">เพศผู้</option>
           </select>
-          <select id="onboard-pet-neutered" class="bg-white/70 border border-white/80 rounded-2xl px-3 py-2.5 outline-none">
+          <select id="onboard-pet-neutered" class="bg-white/75 border border-white rounded-2xl px-3 py-2.5 outline-none">
             <option value="1">ทำหมันแล้ว</option>
             <option value="0">ยังไม่ทำหมัน</option>
           </select>
@@ -285,7 +308,7 @@
         </div>
       </div>
       <div class="flex gap-2">
-        <input id="onboard-join-code" type="text" placeholder="กรอกรหัสเชิญ 6 หลัก" class="flex-1 bg-white/70 border border-white/80 rounded-2xl px-4 py-2.5 uppercase outline-none" />
+        <input id="onboard-join-code" type="text" placeholder="กรอกรหัสเชิญ 6 หลัก" class="flex-1 bg-white/75 border border-white rounded-2xl px-4 py-2.5 uppercase outline-none" />
         <button onclick="joinHouseFromOnboarding()" class="btn-accent-orange px-4 py-2.5 text-xs shrink-0">เข้าร่วมบ้าน</button>
       </div>
     </div>
@@ -298,7 +321,7 @@
     <section id="tab-today" class="space-y-4">
       <!-- Top Streak & House Pill -->
       <div class="flex items-center justify-between">
-        <div class="ios-pill px-3.5 py-1.5 flex items-center gap-1.5 text-xs font-bold text-[#5C3B24]">
+        <div onclick="openModal('modal-checkin')" class="ios-pill px-3.5 py-1.5 flex items-center gap-1.5 text-xs font-bold text-[#5C3B24] cursor-pointer">
           <i data-lucide="flame" class="w-4 h-4 text-[#C97A3D] fill-[#C97A3D]"></i>
           <span id="streak-count">0/365</span>
         </div>
@@ -347,7 +370,7 @@
           </div>
         </div>
 
-        <div id="week-strip" class="grid grid-cols-7 gap-1 bg-white/55 py-2.5 px-2 rounded-2xl border border-white/80 text-center shadow-inner"></div>
+        <div id="week-strip" class="grid grid-cols-7 gap-1 bg-white/60 py-2.5 px-2 rounded-2xl border border-white/85 text-center shadow-inner"></div>
 
         <button onclick="openModal('modal-checkin')" class="btn-cta w-full py-3.5 text-sm tracking-wide">
           เช็กสุขภาพน้องวันนี้
@@ -379,7 +402,7 @@
       </div>
 
       <!-- Quick Care Reminder Bar -->
-      <button onclick="openModal('modal-care')" class="w-full ios-pill px-4 py-3 flex items-center gap-2.5 text-left">
+      <button onclick="openCareFormPreset('อาหาร & น้ำ', 'ให้อาหาร')" class="w-full ios-pill px-4 py-3 flex items-center gap-2.5 text-left">
         <i data-lucide="plus-circle" class="w-4 h-4 text-[#C97A3D] shrink-0"></i>
         <span class="text-xs font-bold text-[#5C3B24]">ตั้งเวลาอาหาร ยา หรือกิจกรรม</span>
       </button>
@@ -406,7 +429,7 @@
             </span>
             <span class="text-xs font-bold text-[#331F12]">บันทึกการดูแล</span>
           </button>
-          <button onclick="quickCare('กิจกรรม & ขับถ่าย', 'พาเดินเล่น'); switchTab('care')" class="ios-pill px-4 py-3 flex items-center gap-2.5 text-left">
+          <button onclick="openCareFormPreset('กิจกรรม & ขับถ่าย', 'พาเดินเล่น')" class="ios-pill px-4 py-3 flex items-center gap-2.5 text-left">
             <span class="w-7 h-7 rounded-lg bg-[#C97A3D]/15 flex items-center justify-center shrink-0">
               <i data-lucide="footprints" class="w-4 h-4 text-[#C97A3D]"></i>
             </span>
@@ -597,7 +620,7 @@
       <div class="flex items-center justify-between pt-1">
         <div class="w-9"></div>
         <h1 class="text-lg font-bold text-[#331F12]">ดูแล</h1>
-        <button onclick="openModal('modal-care')" class="w-9 h-9 rounded-full bg-[#5C3B24] text-white flex items-center justify-center shadow-sm">
+        <button onclick="openCareFormPreset('อาหาร & น้ำ', 'ให้อาหาร')" class="w-9 h-9 rounded-full bg-[#5C3B24] text-white flex items-center justify-center shadow-sm">
           <i data-lucide="plus" class="w-4 h-4"></i>
         </button>
       </div>
@@ -615,7 +638,7 @@
       <div id="care-log-list" class="space-y-2.5"></div>
 
       <div class="space-y-2 pt-1">
-        <p class="text-xs font-semibold text-[#8C7360] px-1">แตะเร็ว บันทึกเพิ่ม</p>
+        <p class="text-xs font-semibold text-[#8C7360] px-1">แตะเร็ว บันทึกเพิ่ม (เปิดฟอร์มตั้งค่า)</p>
         <div id="quick-care-scroll" class="flex gap-2 overflow-x-auto no-scrollbar pb-1.5 w-full cursor-grab active:cursor-grabbing select-none">
           <button type="button" data-cat="อาหาร & น้ำ" data-task="ให้อาหาร" class="quick-care-pill shrink-0 ios-pill px-4 py-2.5 text-xs font-semibold text-[#331F12] flex items-center gap-2">
             <i data-lucide="utensils" class="w-3.5 h-3.5 text-[#C97A3D]"></i>
@@ -784,7 +807,7 @@
     </div>
   </div>
 
-  <!-- Modal: Full-Screen Daily Detail Care -->
+  <!-- Modal: Full-Screen Daily Detail Care (Opens Add Care Form on tap) -->
   <div id="modal-daily-detail" class="fixed inset-0 bg-[#F3EAE0] hidden flex-col z-50 overflow-y-auto">
     <div class="max-w-md w-full mx-auto px-4 pt-4 pb-12 space-y-4">
       <div class="flex items-center justify-between">
@@ -795,10 +818,10 @@
         <div class="w-9"></div>
       </div>
 
-      <p class="text-xs font-bold text-[#5C3B24] px-1">บันทึกประจำวัน</p>
+      <p class="text-xs font-bold text-[#5C3B24] px-1">เลือกหัวข้อเพื่อเปิดฟอร์มบันทึกประจำวัน</p>
 
       <div class="space-y-2.5">
-        <button type="button" onclick="quickDailyLog('กิจกรรม & ขับถ่าย', 'อึปกติ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
+        <button type="button" onclick="openCareFormPreset('กิจกรรม & ขับถ่าย', 'อึปกติ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
           <div class="flex items-center gap-3.5">
             <span class="w-10 h-10 rounded-2xl bg-[#5C3B24]/10 flex items-center justify-center shrink-0"><i data-lucide="circle-dot" class="w-5 h-5 text-[#5C3B24]"></i></span>
             <div>
@@ -809,7 +832,7 @@
           <i data-lucide="chevron-right" class="w-4 h-4 text-[#8C7360]"></i>
         </button>
 
-        <button type="button" onclick="quickDailyLog('กิจกรรม & ขับถ่าย', 'ฉี่ปกติ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
+        <button type="button" onclick="openCareFormPreset('กิจกรรม & ขับถ่าย', 'ฉี่ปกติ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
           <div class="flex items-center gap-3.5">
             <span class="w-10 h-10 rounded-2xl bg-[#C97A3D]/15 flex items-center justify-center shrink-0"><i data-lucide="droplet" class="w-5 h-5 text-[#C97A3D]"></i></span>
             <div>
@@ -820,7 +843,7 @@
           <i data-lucide="chevron-right" class="w-4 h-4 text-[#8C7360]"></i>
         </button>
 
-        <button type="button" onclick="quickDailyLog('อาหาร & น้ำ', 'กินมื้ออาหาร')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
+        <button type="button" onclick="openCareFormPreset('อาหาร & น้ำ', 'ให้อาหาร')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
           <div class="flex items-center gap-3.5">
             <span class="w-10 h-10 rounded-2xl bg-[#5C3B24]/10 flex items-center justify-center shrink-0"><i data-lucide="utensils" class="w-5 h-5 text-[#5C3B24]"></i></span>
             <div>
@@ -831,7 +854,7 @@
           <i data-lucide="chevron-right" class="w-4 h-4 text-[#8C7360]"></i>
         </button>
 
-        <button type="button" onclick="quickDailyLog('อาหาร & น้ำ', 'ดื่มน้ำปกติ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
+        <button type="button" onclick="openCareFormPreset('อาหาร & น้ำ', 'เปลี่ยนน้ำ / เติมน้ำ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
           <div class="flex items-center gap-3.5">
             <span class="w-10 h-10 rounded-2xl bg-[#C97A3D]/15 flex items-center justify-center shrink-0"><i data-lucide="cup-soda" class="w-5 h-5 text-[#C97A3D]"></i></span>
             <div>
@@ -842,7 +865,7 @@
           <i data-lucide="chevron-right" class="w-4 h-4 text-[#8C7360]"></i>
         </button>
 
-        <button type="button" onclick="quickDailyLog('การแพทย์', 'บันทึกอาการทั่วไป')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
+        <button type="button" onclick="openCareFormPreset('การแพทย์', 'บันทึกอาการทั่วไป')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
           <div class="flex items-center gap-3.5">
             <span class="w-10 h-10 rounded-2xl bg-[#5C3B24]/10 flex items-center justify-center shrink-0"><i data-lucide="stethoscope" class="w-5 h-5 text-[#5C3B24]"></i></span>
             <div>
@@ -853,7 +876,7 @@
           <i data-lucide="chevron-right" class="w-4 h-4 text-[#8C7360]"></i>
         </button>
 
-        <button type="button" onclick="quickDailyLog('กิจกรรม & ขับถ่าย', 'พฤติกรรมร่าเริงปกติ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
+        <button type="button" onclick="openCareFormPreset('กิจกรรม & ขับถ่าย', 'พฤติกรรมร่าเริงปกติ')" class="w-full ios-card p-3.5 flex items-center justify-between text-left active:scale-[0.99]">
           <div class="flex items-center gap-3.5">
             <span class="w-10 h-10 rounded-2xl bg-[#C97A3D]/15 flex items-center justify-center shrink-0"><i data-lucide="smile" class="w-5 h-5 text-[#C97A3D]"></i></span>
             <div>
@@ -879,7 +902,7 @@
   </div>
 
   <!-- Modal: Full-Screen Add Care Form -->
-  <div id="modal-care" class="fixed inset-0 bg-[#F3EAE0] hidden flex-col z-50 overflow-y-auto">
+  <div id="modal-care" class="fixed inset-0 bg-[#F3EAE0] hidden flex-col z-[60] overflow-y-auto">
     <div class="max-w-md w-full mx-auto px-4 pt-4 pb-12 space-y-4">
       <div class="flex items-center justify-between">
         <button onclick="closeModal('modal-care')" class="w-9 h-9 rounded-full ios-pill flex items-center justify-center">
@@ -901,7 +924,7 @@
 
       <div class="space-y-1.5 pt-1">
         <label class="text-xs font-bold text-[#5C3B24] px-1 block">ชื่อการดูแล</label>
-        <input id="care-form-name" type="text" value="ให้อาหาร" oninput="document.getElementById('care-form-selected-preview').innerText = this.value || '-'" class="w-full bg-white/80 border border-white rounded-2xl px-4 py-3 text-[#331F12] font-medium outline-none shadow-2xs" />
+        <input id="care-form-name" type="text" value="ให้อาหาร" oninput="document.getElementById('care-form-selected-preview').innerText = this.value || '-'" class="w-full bg-white/85 border border-white rounded-2xl px-4 py-3 text-[#331F12] font-medium outline-none shadow-2xs" />
       </div>
 
       <div class="flex items-center justify-between px-1 py-1">
@@ -921,9 +944,9 @@
           <p class="text-xs text-[#8C7360]">ครั้ง / วัน</p>
         </div>
         <div class="flex items-center gap-3">
-          <button type="button" onclick="adjustCareGoal(-1)" class="w-8 h-8 rounded-full border border-white bg-white/75 flex items-center justify-center font-bold text-[#5C3B24]">-</button>
+          <button type="button" onclick="adjustCareGoal(-1)" class="w-8 h-8 rounded-full border border-white bg-white/80 flex items-center justify-center font-bold text-[#5C3B24]">-</button>
           <span id="care-goal-val" class="text-base font-bold text-[#331F12] w-5 text-center">1</span>
-          <button type="button" onclick="adjustCareGoal(1)" class="w-8 h-8 rounded-full border border-white bg-white/75 flex items-center justify-center font-bold text-[#5C3B24]">+</button>
+          <button type="button" onclick="adjustCareGoal(1)" class="w-8 h-8 rounded-full border border-white bg-white/80 flex items-center justify-center font-bold text-[#5C3B24]">+</button>
         </div>
       </div>
 
@@ -992,9 +1015,9 @@
     </div>
   </div>
 
-  <!-- Modal: Daily Checkin -->
+  <!-- Modal: Daily Checkin (With 5-Step Tick Marks + Fill Track + Pee + Reset) -->
   <div id="modal-checkin" class="fixed inset-0 bg-[#26160C]/35 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-3">
-    <div class="ios-modal-sheet w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="ios-modal-sheet w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <button onclick="closeModal('modal-checkin')" class="w-8 h-8 rounded-full bg-white/80 border border-white flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4 text-[#5C3B24]"></i>
@@ -1002,58 +1025,118 @@
         <h3 class="text-base font-bold text-[#331F12]">เช็กสุขภาพประจำวัน</h3>
         <div class="w-8"></div>
       </div>
+
+      <!-- Food Slider -->
       <div class="ios-card p-4 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-[#5C3B24]/10 flex items-center justify-center"><i data-lucide="utensils" class="w-4 h-4 text-[#5C3B24]"></i></span>
-          <span class="font-bold text-sm text-[#331F12]">การกิน</span>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[#5C3B24]/10 flex items-center justify-center"><i data-lucide="utensils" class="w-4 h-4 text-[#5C3B24]"></i></span>
+            <span class="font-bold text-sm text-[#331F12]">การกิน</span>
+          </div>
+          <span id="food-step-badge" class="text-[11px] font-bold bg-[#5C3B24]/10 text-[#5C3B24] px-2.5 py-0.5 rounded-full">ระดับ 3/5</span>
         </div>
         <div>
           <p id="food-label" class="text-sm font-bold text-[#C97A3D]">ปกติ</p>
           <p id="food-sub" class="text-xs text-[#8C7360]">กินได้ตามปกติของน้อง</p>
         </div>
-        <input id="food-slider" type="range" min="1" max="5" value="3" class="minimal-slider" oninput="updateSliderText('food', this.value)">
-        <div class="flex justify-between text-[11px] text-[#8C7360]"><span>ไม่กินเลย</span><span>มากผิดปกติ</span></div>
+        <div class="space-y-1.5 pt-1">
+          <input id="food-slider" type="range" min="1" max="5" step="1" value="3" class="minimal-slider" oninput="updateSliderText('food', this.value)">
+          <div id="food-ticks" class="flex justify-between px-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#5C3B24] ring-2 ring-[#C97A3D]/40"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]/25"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]/25"></span>
+          </div>
+        </div>
+        <div class="flex justify-between text-[11px] text-[#8C7360]"><span>ไม่กินเลย</span><span>ปกติ</span><span>มากผิดปกติ</span></div>
       </div>
+
+      <!-- Water Slider -->
       <div class="ios-card p-4 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-[#C97A3D]/15 flex items-center justify-center"><i data-lucide="droplet" class="w-4 h-4 text-[#C97A3D]"></i></span>
-          <span class="font-bold text-sm text-[#331F12]">การดื่มน้ำ</span>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[#C97A3D]/15 flex items-center justify-center"><i data-lucide="droplet" class="w-4 h-4 text-[#C97A3D]"></i></span>
+            <span class="font-bold text-sm text-[#331F12]">การดื่มน้ำ</span>
+          </div>
+          <span id="water-step-badge" class="text-[11px] font-bold bg-[#C97A3D]/15 text-[#C97A3D] px-2.5 py-0.5 rounded-full">ระดับ 3/5</span>
         </div>
         <div>
           <p id="water-label" class="text-sm font-bold text-[#C97A3D]">ปกติ</p>
           <p id="water-sub" class="text-xs text-[#8C7360]">ดื่มน้ำได้ตามปกติของน้อง</p>
         </div>
-        <input id="water-slider" type="range" min="1" max="5" value="3" class="minimal-slider" oninput="updateSliderText('water', this.value)">
-        <div class="flex justify-between text-[11px] text-[#8C7360]"><span>ไม่ดื่มเลย</span><span>มากผิดปกติ</span></div>
+        <div class="space-y-1.5 pt-1">
+          <input id="water-slider" type="range" min="1" max="5" step="1" value="3" class="minimal-slider" oninput="updateSliderText('water', this.value)">
+          <div id="water-ticks" class="flex justify-between px-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#5C3B24] ring-2 ring-[#C97A3D]/40"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]/25"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5C3B24]/25"></span>
+          </div>
+        </div>
+        <div class="flex justify-between text-[11px] text-[#8C7360]"><span>ไม่ดื่มเลย</span><span>ปกติ</span><span>มากผิดปกติ</span></div>
       </div>
+
+      <!-- Poop Radio -->
       <div class="ios-card p-4 space-y-3">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-xl bg-[#5C3B24]/10 flex items-center justify-center"><i data-lucide="circle-dot" class="w-4 h-4 text-[#5C3B24]"></i></span>
-          <span class="font-bold text-sm text-[#331F12]">อึ</span>
+          <span class="font-bold text-sm text-[#331F12]">การอึ</span>
         </div>
         <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
           <label class="cursor-pointer">
             <input type="radio" name="poop" value="ไม่ได้สังเกต" class="hidden peer">
-            <div class="peer-checked:bg-[#5C3B24] peer-checked:text-white border border-white/80 bg-white/60 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
+            <div class="peer-checked:bg-[#5C3B24] peer-checked:text-white border border-white/80 bg-white/65 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
               <i data-lucide="minus-circle" class="w-4 h-4"></i><span>ไม่ได้สังเกต</span>
             </div>
           </label>
           <label class="cursor-pointer">
             <input type="radio" name="poop" value="ปกติ" checked class="hidden peer">
-            <div class="peer-checked:bg-[#5C3B24] peer-checked:text-white border border-white/80 bg-white/60 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
+            <div class="peer-checked:bg-[#5C3B24] peer-checked:text-white border border-white/80 bg-white/65 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>ปกติ</span>
             </div>
           </label>
           <label class="cursor-pointer">
             <input type="radio" name="poop" value="ผิดปกติ" class="hidden peer">
-            <div class="peer-checked:bg-[#D9534F] peer-checked:text-white border border-white/80 bg-white/60 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
+            <div class="peer-checked:bg-[#D9534F] peer-checked:text-white border border-white/80 bg-white/65 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
               <i data-lucide="alert-triangle" class="w-4 h-4"></i><span>ผิดปกติ</span>
             </div>
           </label>
         </div>
       </div>
-      <input id="checkin-note" type="text" placeholder="บันทึกอาการหรือรายละเอียดเพิ่มเติม..." class="w-full bg-white/80 border border-white rounded-2xl px-4 py-3 outline-none" />
+
+      <!-- Pee Radio -->
+      <div class="ios-card p-4 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-[#C97A3D]/15 flex items-center justify-center"><i data-lucide="droplets" class="w-4 h-4 text-[#C97A3D]"></i></span>
+          <span class="font-bold text-sm text-[#331F12]">การฉี่</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+          <label class="cursor-pointer">
+            <input type="radio" name="pee" value="ไม่ได้สังเกต" class="hidden peer">
+            <div class="peer-checked:bg-[#5C3B24] peer-checked:text-white border border-white/80 bg-white/65 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
+              <i data-lucide="minus-circle" class="w-4 h-4"></i><span>ไม่ได้สังเกต</span>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="pee" value="ปกติ" checked class="hidden peer">
+            <div class="peer-checked:bg-[#5C3B24] peer-checked:text-white border border-white/80 bg-white/65 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>ปกติ</span>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="pee" value="ผิดปกติ" class="hidden peer">
+            <div class="peer-checked:bg-[#D9534F] peer-checked:text-white border border-white/80 bg-white/65 py-3 rounded-2xl flex flex-col items-center gap-1.5 text-[#8C7360]">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i><span>ผิดปกติ</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <input id="checkin-note" type="text" placeholder="บันทึกอาการหรือรายละเอียดเพิ่มเติม..." class="w-full bg-white/85 border border-white rounded-2xl px-4 py-3 outline-none" />
       <button onclick="submitCheckin()" class="btn-cta w-full py-3.5 text-sm">บันทึกเช็กอินวันนี้</button>
+      <button id="btn-reset-today-checkin" onclick="resetTodayCheckin()" class="hidden w-full py-2 text-xs font-bold text-[#D9534F]">ยกเลิกการเช็กอินวันนี้</button>
     </div>
   </div>
 
@@ -1098,29 +1181,29 @@
       <div class="ios-card p-4 space-y-3">
         <div>
           <label class="text-xs font-semibold text-[#5C3B24] block mb-1">ชื่อรายการ</label>
-          <input id="h-title" type="text" placeholder="เช่น วัคซีนรวม 3 โรค / ป้องกันเห็บหมัด" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
+          <input id="h-title" type="text" placeholder="เช่น วัคซีนรวม 3 โรค / ป้องกันเห็บหมัด" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
         </div>
         <div id="h-weight-wrap">
           <label class="text-xs font-semibold text-[#5C3B24] block mb-1">น้ำหนักตัว (กิโลกรัม)</label>
-          <input id="h-weight" type="number" step="0.01" placeholder="เช่น 2.8" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
+          <input id="h-weight" type="number" step="0.01" placeholder="เช่น 2.8" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
         </div>
         <div class="space-y-2.5">
           <div>
             <label class="text-xs font-semibold text-[#5C3B24] block mb-1">วันที่บันทึก</label>
-            <input id="h-date" type="date" class="bg-white/75 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
+            <input id="h-date" type="date" class="bg-white/80 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
           </div>
           <div>
             <label class="text-xs font-semibold text-[#5C3B24] block mb-1">วันนัดครั้งถัดไป (ถ้ามี)</label>
-            <input id="h-next" type="date" class="bg-white/75 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
+            <input id="h-next" type="date" class="bg-white/80 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
           </div>
         </div>
         <div>
           <label class="text-xs font-semibold text-[#5C3B24] block mb-1">คลินิก / โรงพยาบาลสัตว์</label>
-          <input id="h-clinic" type="text" placeholder="เช่น โรงพยาบาลสัตว์สมายเพ็ทส์" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
+          <input id="h-clinic" type="text" placeholder="เช่น โรงพยาบาลสัตว์สมายเพ็ทส์" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
         </div>
         <div>
           <label class="text-xs font-semibold text-[#5C3B24] block mb-1">ยี่ห้อยา / วัคซีน / หมายเหตุ</label>
-          <input id="h-brand" type="text" placeholder="เช่น Revolution Plus" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
+          <input id="h-brand" type="text" placeholder="เช่น Revolution Plus" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
         </div>
       </div>
 
@@ -1198,22 +1281,22 @@
 
           <div>
             <label class="text-xs font-semibold text-[#5C3B24] block mb-1">ชื่อน้อง <span class="text-[#D9534F]">*</span></label>
-            <input id="ep-name" type="text" oninput="syncPassportPreview()" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 font-semibold text-[#331F12] outline-none" />
+            <input id="ep-name" type="text" oninput="syncPassportPreview()" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 font-semibold text-[#331F12] outline-none" />
           </div>
 
           <div>
             <label class="text-xs font-semibold text-[#5C3B24] block mb-1">สายพันธุ์ (ไม่บังคับ)</label>
-            <input id="ep-breed" type="text" oninput="syncPassportPreview()" placeholder="เช่น ไทยวิเชียรมาศ, สก็อตติช โฟลด์" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
+            <input id="ep-breed" type="text" oninput="syncPassportPreview()" placeholder="เช่น ไทยวิเชียรมาศ, สก็อตติช โฟลด์" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
           </div>
 
           <div>
             <label class="text-xs font-semibold text-[#5C3B24] block mb-1">เลขไมโครชิป (ไม่บังคับ)</label>
-            <input id="ep-microchip" type="text" oninput="syncPassportPreview()" placeholder="ตัวเลข 15 หลัก (ถ้ามี)" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
+            <input id="ep-microchip" type="text" oninput="syncPassportPreview()" placeholder="ตัวเลข 15 หลัก (ถ้ามี)" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
           </div>
 
           <div>
             <label class="text-xs font-semibold text-[#5C3B24] block mb-1">ประวัติแพ้อาหาร / ยา / โรคประจำตัว</label>
-            <input id="ep-allergies" type="text" placeholder="เช่น แพ้ไก่, แพ้ยาบางชนิด (ถ้าไม่มีเว้นว่าง)" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
+            <input id="ep-allergies" type="text" placeholder="เช่น แพ้ไก่, แพ้ยาบางชนิด (ถ้าไม่มีเว้นว่าง)" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 text-[#331F12] outline-none" />
           </div>
         </div>
       </div>
@@ -1242,7 +1325,7 @@
 
           <div>
             <label class="text-xs font-semibold text-[#5C3B24] block mb-1">วันเกิด</label>
-            <input id="ep-birthdate" type="date" onchange="syncPassportPreview()" class="bg-white/75 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
+            <input id="ep-birthdate" type="date" onchange="syncPassportPreview()" class="bg-white/80 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
           </div>
 
           <div>
@@ -1265,7 +1348,7 @@
         <p class="text-sm font-bold text-[#5C3B24] px-1">สุขภาพ</p>
         <div class="ios-card p-4">
           <label class="text-xs font-semibold text-[#5C3B24] block mb-1">บันทึกน้ำหนักใหม่ (ไม่บังคับ)</label>
-          <div class="flex items-center bg-white/75 border border-white rounded-2xl px-3.5 py-2">
+          <div class="flex items-center bg-white/80 border border-white rounded-2xl px-3.5 py-2">
             <input id="ep-weight" type="number" step="0.01" placeholder="0.0" class="w-full bg-transparent text-[#331F12] outline-none" />
             <span class="text-xs font-semibold text-[#8C7360]">กก.</span>
           </div>
@@ -1397,7 +1480,7 @@
         <p class="text-xs font-bold text-[#5C3B24]">เพิ่มรายการค่าใช้จ่ายใหม่</p>
         <div>
           <label class="text-[11px] font-medium text-[#8C7360] block mb-1">หมวดหมู่</label>
-          <select id="ex-cat" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 font-medium text-[#331F12] outline-none">
+          <select id="ex-cat" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 font-medium text-[#331F12] outline-none">
             <option value="อาหาร">อาหาร</option>
             <option value="หมอ/ยา">หมอ/ยา</option>
             <option value="อาบน้ำตัดขน">อาบน้ำตัดขน</option>
@@ -1406,13 +1489,13 @@
         </div>
         <div>
           <label class="text-[11px] font-medium text-[#8C7360] block mb-1">วันที่จ่าย</label>
-          <input id="ex-date" type="date" class="bg-white/75 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
+          <input id="ex-date" type="date" class="bg-white/80 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <input id="ex-title" type="text" placeholder="ชื่อรายการ" class="col-span-2 w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
-          <input id="ex-amount" type="number" placeholder="บาท" class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
+          <input id="ex-title" type="text" placeholder="ชื่อรายการ" class="col-span-2 w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
+          <input id="ex-amount" type="number" placeholder="บาท" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
         </div>
-        <input id="ex-note" type="text" placeholder="โน้ตรายละเอียดเพิ่มเติม..." class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
+        <input id="ex-note" type="text" placeholder="โน้ตรายละเอียดเพิ่มเติม..." class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
         <button onclick="submitExpense()" class="btn-cta w-full py-3 text-xs">บันทึกลงสมุดค่าใช้จ่าย</button>
       </div>
 
@@ -1457,18 +1540,18 @@
       <div id="pet-list" class="space-y-2.5"></div>
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3B24]">เพิ่มสมาชิกใหม่ในบ้าน</p>
-        <input id="new-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น เต้าหู้, ทามะ..." class="w-full bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
+        <input id="new-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น เต้าหู้, ทามะ..." class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="new-pet-species" class="bg-white/75 border border-white rounded-2xl px-2.5 py-2 outline-none">
+          <select id="new-pet-species" class="bg-white/80 border border-white rounded-2xl px-2.5 py-2 outline-none">
             <option value="แมว">แมว</option>
             <option value="สุนัข">สุนัข</option>
             <option value="สัตว์เลี้ยงอื่นๆ">อื่นๆ</option>
           </select>
-          <select id="new-pet-gender" class="bg-white/75 border border-white rounded-2xl px-2.5 py-2 outline-none">
+          <select id="new-pet-gender" class="bg-white/80 border border-white rounded-2xl px-2.5 py-2 outline-none">
             <option value="เมีย">เพศเมีย</option>
             <option value="ผู้">เพศผู้</option>
           </select>
-          <select id="new-pet-neutered" class="bg-white/75 border border-white rounded-2xl px-2.5 py-2 outline-none">
+          <select id="new-pet-neutered" class="bg-white/80 border border-white rounded-2xl px-2.5 py-2 outline-none">
             <option value="1">ทำหมันแล้ว</option>
             <option value="0">ยังไม่ทำหมัน</option>
           </select>
@@ -1501,7 +1584,7 @@
             <span id="house-role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5C3B24] text-white">ผู้สร้างบ้าน</span>
           </div>
           <div id="house-name-editable-wrap" class="flex items-center gap-2 mt-1">
-            <input id="house-name-input" type="text" class="w-full bg-white/75 border border-white rounded-xl px-3 py-1.5 font-bold text-[#331F12] outline-none" />
+            <input id="house-name-input" type="text" class="w-full bg-white/80 border border-white rounded-xl px-3 py-1.5 font-bold text-[#331F12] outline-none" />
             <button onclick="saveHouseName()" class="btn-cta px-3 py-1.5 text-xs shrink-0">บันทึก</button>
           </div>
           <p id="house-name-readonly-text" class="hidden text-base font-bold text-[#331F12] mt-1"></p>
@@ -1528,7 +1611,7 @@
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3B24]">เพิ่มเจ้าของร่วมด้วยอีเมล Google</p>
         <div class="flex gap-2">
-          <input id="invite-email-input" type="email" placeholder="example@gmail.com" class="flex-1 bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
+          <input id="invite-email-input" type="email" placeholder="example@gmail.com" class="flex-1 bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
           <button onclick="inviteMember()" class="btn-cta px-4 py-2.5 text-xs shrink-0">เพิ่มสิทธิ์</button>
         </div>
       </div>
@@ -1541,7 +1624,7 @@
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3B24]">เข้าร่วมบ้านของคนอื่นด้วยรหัสเชิญ</p>
         <div class="flex gap-2">
-          <input id="join-code-input" type="text" placeholder="กรอกรหัส 6 หลัก" class="flex-1 bg-white/75 border border-white rounded-2xl px-3.5 py-2.5 uppercase outline-none" />
+          <input id="join-code-input" type="text" placeholder="กรอกรหัส 6 หลัก" class="flex-1 bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 uppercase outline-none" />
           <button onclick="joinHouseByCode()" class="btn-accent-orange px-4 py-2.5 text-xs shrink-0">เข้าร่วม</button>
         </div>
       </div>
@@ -1593,15 +1676,19 @@
     { cat: 'อาหาร & น้ำ', name: 'ให้ขนม', icon: 'cookie' },
     { cat: 'อาหาร & น้ำ', name: 'ป้อนอาหารเหลว / สายยาง', icon: 'syringe' },
     { cat: 'กิจกรรม & ขับถ่าย', name: 'ทำความสะอาดกระบะทราย', icon: 'box' },
+    { cat: 'กิจกรรม & ขับถ่าย', name: 'อึปกติ', icon: 'circle-dot' },
+    { cat: 'กิจกรรม & ขับถ่าย', name: 'ฉี่ปกติ', icon: 'droplets' },
     { cat: 'กิจกรรม & ขับถ่าย', name: 'เล่นของเล่น', icon: 'gamepad-2' },
     { cat: 'กิจกรรม & ขับถ่าย', name: 'พาเดินเล่น', icon: 'footprints' },
+    { cat: 'กิจกรรม & ขับถ่าย', name: 'พฤติกรรมร่าเริงปกติ', icon: 'smile' },
     { cat: 'กรูมมิ่ง & อนามัย', name: 'อาบน้ำ', icon: 'bath' },
     { cat: 'กรูมมิ่ง & อนามัย', name: 'แปรงขน / กรูมมิ่ง', icon: 'sparkles' },
     { cat: 'กรูมมิ่ง & อนามัย', name: 'ตัดเล็บ', icon: 'scissors' },
     { cat: 'กรูมมิ่ง & อนามัย', name: 'แปรงฟัน', icon: 'smile' },
     { cat: 'การแพทย์', name: 'ชั่งน้ำหนัก', icon: 'scale' },
     { cat: 'การแพทย์', name: 'ป้อนยา / อาหารเสริม', icon: 'pill' },
-    { cat: 'การแพทย์', name: 'นัดสัตวแพทย์', icon: 'stethoscope' }
+    { cat: 'การแพทย์', name: 'บันทึกอาการทั่วไป', icon: 'stethoscope' },
+    { cat: 'การแพทย์', name: 'นัดสัตวแพทย์', icon: 'calendar-clock' }
   ];
 
   let appState = {
@@ -1625,6 +1712,72 @@
   let todayWeightChartInstance = null;
   const todayStr = () => new Date().toISOString().split('T')[0];
   selectedCareDate = todayStr();
+
+  /* ==================== IOS GLASS TOAST & CONFIRM DIALOG ==================== */
+  let toastTimer = null;
+  function showToast(message) {
+    const el = document.getElementById('ios-toast');
+    const txt = document.getElementById('ios-toast-text');
+    if (!el || !txt) return;
+    txt.innerText = message;
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+    lucide.createIcons();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }, 2400);
+  }
+
+  function showConfirmDialog({ title = 'ยืนยันรายการ', message = '', confirmText = 'ยืนยัน', cancelText = 'ยกเลิก', danger = false, singleButton = false }) {
+    return new Promise((resolve) => {
+      const overlay = document.getElementById('ios-dialog-overlay');
+      const titleEl = document.getElementById('ios-dialog-title');
+      const msgEl = document.getElementById('ios-dialog-message');
+      const btnWrap = document.getElementById('ios-dialog-buttons');
+      const iconWrap = document.getElementById('ios-dialog-icon-wrap');
+      const iconEl = document.getElementById('ios-dialog-icon');
+
+      titleEl.innerText = title;
+      msgEl.innerText = message;
+
+      if (danger) {
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-[#D9534F]/12 mx-auto flex items-center justify-center';
+        iconEl.setAttribute('data-lucide', 'trash-2');
+        iconEl.className = 'w-6 h-6 text-[#D9534F]';
+      } else {
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-[#5C3B24]/10 mx-auto flex items-center justify-center';
+        iconEl.setAttribute('data-lucide', 'sparkles');
+        iconEl.className = 'w-6 h-6 text-[#C97A3D]';
+      }
+
+      if (singleButton) {
+        btnWrap.className = 'grid grid-cols-1 pt-1';
+        btnWrap.innerHTML = `<button id="dlg-ok" class="btn-cta py-2.5 text-xs">${confirmText}</button>`;
+      } else {
+        btnWrap.className = 'grid grid-cols-2 gap-2.5 pt-1';
+        btnWrap.innerHTML = `
+          <button id="dlg-cancel" class="ios-pill py-2.5 text-xs font-bold text-[#5C3B24]">${cancelText}</button>
+          <button id="dlg-ok" class="${danger ? 'bg-[#D9534F] text-white rounded-full font-bold shadow-xs' : 'btn-cta'} py-2.5 text-xs">${confirmText}</button>
+        `;
+      }
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      lucide.createIcons();
+
+      const close = (val) => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        resolve(val);
+      };
+
+      const cancelBtn = document.getElementById('dlg-cancel');
+      if (cancelBtn) cancelBtn.onclick = () => close(false);
+      document.getElementById('dlg-ok').onclick = () => close(true);
+    });
+  }
 
   function activePet() {
     return appState.pets.find(p => p.id === appState.activePetId) || appState.pets[0] || { id: 0, name: 'น้อง' };
@@ -1655,8 +1808,31 @@
   }
 
   function formatFullThaiDate(dateStr) {
+    if (!dateStr || !dateStr.includes('-')) return dateStr || '';
     const [y, m, d] = dateStr.split('-').map(Number);
     return `${d} ${THAI_MONTHS_SHORT[m - 1]} ${y + 543}`;
+  }
+
+  function getCareIconSpec(category, taskName) {
+    const preset = CARE_PRESETS.find(p => taskName && taskName.includes(p.name));
+    if (preset) {
+      const isWarm = preset.cat === 'อาหาร & น้ำ' || preset.cat === 'กรูมมิ่ง & อนามัย';
+      return {
+        icon: preset.icon,
+        bg: isWarm ? 'bg-[#C97A3D]/15' : 'bg-[#5C3B24]/10',
+        color: isWarm ? 'text-[#C97A3D]' : 'text-[#5C3B24]'
+      };
+    }
+    if ((category || '').includes('สุขภาพ')) {
+      return { icon: 'heart-pulse', bg: 'bg-[#C97A3D]/15', color: 'text-[#C97A3D]' };
+    }
+    if ((category || '').includes('อาหาร')) {
+      return { icon: 'utensils', bg: 'bg-[#C97A3D]/15', color: 'text-[#C97A3D]' };
+    }
+    if ((category || '').includes('แพทย์')) {
+      return { icon: 'stethoscope', bg: 'bg-[#5C3B24]/10', color: 'text-[#5C3B24]' };
+    }
+    return { icon: 'paw-print', bg: 'bg-[#5C3B24]/10', color: 'text-[#5C3B24]' };
   }
 
   function isHouseOwner() {
@@ -1669,14 +1845,23 @@
   }
 
   /* ==================== SWIPE-TO-DELETE GESTURE HANDLER ==================== */
-  let activeSwipeEl = null;
+  let activeSwipeWrapper = null;
   function bindSwipeItems() {
-    document.querySelectorAll('.swipe-content').forEach(el => {
+    document.querySelectorAll('.swipe-wrapper').forEach(wrapper => {
+      const el = wrapper.querySelector('.swipe-content');
+      if (!el) return;
       let startX = 0, currentX = 0, dragging = false;
 
+      const resetWrapper = (w) => {
+        if (!w) return;
+        const c = w.querySelector('.swipe-content');
+        if (c) c.style.transform = 'translateX(0px)';
+        setTimeout(() => w.classList.remove('swiping'), 200);
+      };
+
       const onStart = (x) => {
-        if (activeSwipeEl && activeSwipeEl !== el) {
-          activeSwipeEl.style.transform = 'translateX(0px)';
+        if (activeSwipeWrapper && activeSwipeWrapper !== wrapper) {
+          resetWrapper(activeSwipeWrapper);
         }
         startX = x;
         dragging = true;
@@ -1686,10 +1871,11 @@
       const onMove = (x) => {
         if (!dragging) return;
         const dx = x - startX;
-        if (dx < 0) {
+        if (dx < -6) {
+          wrapper.classList.add('swiping');
           currentX = Math.max(-84, dx);
           el.style.transform = `translateX(${currentX}px)`;
-        } else if (activeSwipeEl === el) {
+        } else if (activeSwipeWrapper === wrapper) {
           currentX = Math.min(0, -84 + dx);
           el.style.transform = `translateX(${currentX}px)`;
         }
@@ -1700,11 +1886,13 @@
         dragging = false;
         el.style.transition = 'transform 0.2s ease-out';
         if (currentX <= -42) {
+          wrapper.classList.add('swiping');
           el.style.transform = 'translateX(-84px)';
-          activeSwipeEl = el;
+          activeSwipeWrapper = wrapper;
         } else {
           el.style.transform = 'translateX(0px)';
-          if (activeSwipeEl === el) activeSwipeEl = null;
+          setTimeout(() => wrapper.classList.remove('swiping'), 200);
+          if (activeSwipeWrapper === wrapper) activeSwipeWrapper = null;
         }
         currentX = 0;
       };
@@ -1717,6 +1905,59 @@
       window.addEventListener('mousemove', (e) => { if (dragging) onMove(e.clientX); });
       window.addEventListener('mouseup', () => { if (dragging) onEnd(); });
     });
+  }
+
+  /* ==================== SLIDER VISUAL FILL & 5-DOT TICKS ==================== */
+  function updateSliderText(type, val) {
+    const v = Number(val);
+    const foodLabels = ['ไม่กินเลย', 'กินน้อยกว่าปกติ', 'ปกติ', 'กินเยอะกว่าปกติ', 'มากผิดปกติ'];
+    const foodSubs = ['งดอาหารตลอดวัน', 'กินลดลงจากเดิม', 'กินได้ตามปกติของน้อง', 'อยากอาหารมากกว่าปกติ', 'กินจุผิดปกติ'];
+    const waterLabels = ['ไม่ดื่มเลย', 'ดื่มน้อย', 'ปกติ', 'ดื่มเยอะ', 'มากผิดปกติ'];
+    const waterSubs = ['ไม่แตะน้ำเลย', 'ดื่มน้ำน้อยกว่าปกติ', 'ดื่มน้ำได้ตามปกติของน้อง', 'ดื่มน้ำบ่อยขึ้น', 'กระหายน้ำมากผิดปกติ'];
+
+    const slider = document.getElementById(type + '-slider');
+    const pct = ((v - 1) / 4) * 100;
+    if (slider) {
+      slider.style.background = `linear-gradient(to right, #5C3B24 0%, #5C3B24 ${pct}%, rgba(92, 59, 36, 0.14) ${pct}%, rgba(92, 59, 36, 0.14) 100%)`;
+    }
+
+    const ticksContainer = document.getElementById(type + '-ticks');
+    if (ticksContainer) {
+      Array.from(ticksContainer.children).forEach((dot, idx) => {
+        const step = idx + 1;
+        if (step === v) {
+          dot.className = 'w-2 h-2 rounded-full bg-[#5C3B24] ring-2 ring-[#C97A3D]/45 transition-all';
+        } else if (step < v) {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-[#5C3B24] transition-all';
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-[#5C3B24]/25 transition-all';
+        }
+      });
+    }
+
+    const badge = document.getElementById(type + '-step-badge');
+    if (badge) badge.innerText = `ระดับ ${v}/5`;
+
+    if (type === 'food') {
+      document.getElementById('food-label').innerText = foodLabels[v - 1];
+      document.getElementById('food-sub').innerText = foodSubs[v - 1];
+    } else {
+      document.getElementById('water-label').innerText = waterLabels[v - 1];
+      document.getElementById('water-sub').innerText = waterSubs[v - 1];
+    }
+  }
+
+  /* ==================== OPEN ADD CARE FORM WITH PRESET ==================== */
+  function openCareFormPreset(cat, taskName) {
+    selectedCareFormCat = cat || 'อาหาร & น้ำ';
+    selectedCareFormTask = taskName || 'ให้อาหาร';
+    activeCareCategory = 'ทั้งหมด';
+    careGoalCount = 1;
+    document.getElementById('care-goal-val').innerText = '1';
+    document.getElementById('care-form-name').value = selectedCareFormTask;
+    document.getElementById('care-form-selected-preview').innerText = selectedCareFormTask;
+    renderAll();
+    openModal('modal-care');
   }
 
   async function handlePetAvatarUpload(e) {
@@ -1853,20 +2094,6 @@
     }
   }
 
-  function updateSliderText(type, val) {
-    const foodLabels = ['ไม่กินเลย', 'กินน้อยกว่าปกติ', 'ปกติ', 'กินเยอะกว่าปกติ', 'มากผิดปกติ'];
-    const foodSubs = ['งดอาหารตลอดวัน', 'กินลดลงจากเดิม', 'กินได้ตามปกติของน้อง', 'อยากอาหารมากกว่าปกติ', 'กินจุผิดปกติ'];
-    const waterLabels = ['ไม่ดื่มเลย', 'ดื่มน้อย', 'ปกติ', 'ดื่มเยอะ', 'มากผิดปกติ'];
-    const waterSubs = ['ไม่แตะน้ำเลย', 'ดื่มน้ำน้อยกว่าปกติ', 'ดื่มน้ำได้ตามปกติของน้อง', 'ดื่มน้ำบ่อยขึ้น', 'กระหายน้ำมากผิดปกติ'];
-    if (type === 'food') {
-      document.getElementById('food-label').innerText = foodLabels[val - 1];
-      document.getElementById('food-sub').innerText = foodSubs[val - 1];
-    } else {
-      document.getElementById('water-label').innerText = waterLabels[val - 1];
-      document.getElementById('water-sub').innerText = waterSubs[val - 1];
-    }
-  }
-
   function selectHealthType(type) {
     document.getElementById('h-type').value = type;
     const defaultTitles = {
@@ -1897,6 +2124,8 @@
   async function loadData() {
     document.getElementById('h-date').value = todayStr();
     document.getElementById('ex-date').value = todayStr();
+    updateSliderText('food', document.getElementById('food-slider').value);
+    updateSliderText('water', document.getElementById('water-slider').value);
     try {
       const qs = new URLSearchParams({
         email: appState.userEmail || '',
@@ -1954,7 +2183,9 @@
         body: JSON.stringify({ action, payload })
       });
       const result = await res.json();
-      if (!result.ok && result.error) alert(result.error);
+      if (!result.ok && result.error) {
+        await showConfirmDialog({ title: 'แจ้งเตือน', message: result.error, confirmText: 'ตกลง', singleButton: true });
+      }
       await loadData();
       return result;
     } catch (e) {
@@ -2072,6 +2303,21 @@
     const mon = new Date(now);
     mon.setDate(now.getDate() + diff);
     return mon;
+  }
+
+  function calculateStreakDays(petCheckins) {
+    if (!petCheckins || petCheckins.length === 0) return 0;
+    const uniqueDates = new Set(petCheckins.map(c => c.checkin_date));
+    let count = 0;
+    const cursor = new Date(todayStr());
+    if (!uniqueDates.has(todayStr())) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    while (uniqueDates.has(cursor.toISOString().split('T')[0])) {
+      count++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return count;
   }
 
   function renderAll() {
@@ -2215,14 +2461,16 @@
         </div>`;
     }).join('');
 
-    // Weekly Circles
+    // Weekly Circles & Streak Calculation
     const petCheckins = appState.checkins.filter(c => c.pet_id === pet.id);
     const petHealth = appState.healthRecords.filter(r => r.pet_id === pet.id);
-    document.getElementById('streak-count').innerText = `${petCheckins.length}/365`;
+    const streakDays = calculateStreakDays(petCheckins);
+    document.getElementById('streak-count').innerText = `${streakDays}/365`;
 
     const checkedToday = petCheckins.some(c => c.checkin_date === todayStr());
     document.getElementById('today-checkin-status-line').innerText = checkedToday ? 'เช็กอินวันนี้เรียบร้อยแล้ว ✓' : 'เริ่มเช็กอินวันนี้';
     document.getElementById('health-today-checkin-headline').innerText = checkedToday ? 'เช็กอินสุขภาพวันนี้เรียบร้อยแล้ว ✓' : 'ยังไม่ได้เช็กอินสุขภาพวันนี้';
+    document.getElementById('btn-reset-today-checkin').classList.toggle('hidden', !checkedToday);
 
     const weekDaysTh = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'];
     const mon = getMondayOfCurrentWeek();
@@ -2279,7 +2527,7 @@
         <img src="${latestMoment.image_data}" onclick="openModal('modal-moments')" class="w-14 h-14 rounded-2xl object-cover border border-white cursor-pointer shrink-0 shadow-2xs" />
         <div class="min-w-0 flex-1">
           <p class="font-bold text-sm text-[#331F12] truncate">วันนี้${pet.name}น่ารักแค่ไหน?</p>
-          <p class="text-xs text-[#8C7360]">บันทึกล่าสุด ${latestMoment.moment_date} (ทั้งหมด ${petMoments.length} ใบ)</p>
+          <p class="text-xs text-[#8C7360]">บันทึกล่าสุด ${formatFullThaiDate(latestMoment.moment_date)} (ทั้งหมด ${petMoments.length} ใบ)</p>
         </div>`;
     } else {
       momentPreview.innerHTML = `
@@ -2298,7 +2546,7 @@
           <img src="${m.image_data}" class="w-full h-full object-cover" />
         </div>
         <div class="flex items-center justify-between px-1">
-          <span class="text-[11px] font-semibold text-[#5C3B24]">${m.moment_date}</span>
+          <span class="text-[11px] font-semibold text-[#5C3B24]">${formatFullThaiDate(m.moment_date)}</span>
           <button onclick="deleteMoment(${m.id})" class="text-[11px] text-[#D9534F] font-semibold">ลบ</button>
         </div>
       </div>
@@ -2322,26 +2570,24 @@
 
     if (overdueItems.length > 0) {
       const ov = overdueItems[0];
-      const dm = formatThaiDayMonth(ov.next_due_date);
       alertBanner.className = 'bg-[#D9534F]/12 border border-[#D9534F]/25 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer';
       alertTitle.innerText = ov.title;
       alertBadge.className = 'text-[11px] font-bold bg-[#D9534F] text-white px-2.5 py-0.5 rounded-full shrink-0';
       alertBadge.innerText = `เลย ${Math.abs(ov.diffDays)} วัน`;
 
       routineTitle.innerText = `${ov.title}รอบถัดไป`;
-      routineSub.innerText = `กำหนด ${dm.day} ${dm.month}`;
+      routineSub.innerText = `กำหนด ${formatFullThaiDate(ov.next_due_date)}`;
       routineBadge.className = 'text-[11px] font-bold bg-[#D9534F]/15 text-[#D9534F] px-3 py-1 rounded-full shrink-0';
       routineBadge.innerText = `เลย ${Math.abs(ov.diffDays)} วัน >`;
     } else if (upcomingItems.length > 0) {
       const up = upcomingItems[0];
-      const dm = formatThaiDayMonth(up.next_due_date);
       alertBanner.className = 'bg-[#C97A3D]/14 border border-[#C97A3D]/25 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer';
       alertTitle.innerText = up.title;
       alertBadge.className = 'text-[11px] font-bold bg-[#C97A3D] text-white px-2.5 py-0.5 rounded-full shrink-0';
       alertBadge.innerText = `อีก ${up.diffDays} วัน`;
 
       routineTitle.innerText = `${up.title}รอบถัดไป`;
-      routineSub.innerText = `กำหนด ${dm.day} ${dm.month}`;
+      routineSub.innerText = `กำหนด ${formatFullThaiDate(up.next_due_date)}`;
       routineBadge.className = 'text-[11px] font-bold bg-[#5C3B24]/12 text-[#5C3B24] px-3 py-1 rounded-full shrink-0';
       routineBadge.innerText = `อีก ${up.diffDays} วัน >`;
     } else {
@@ -2359,9 +2605,8 @@
     document.getElementById('today-total-records-count').innerText = `${petHealth.length} รายการ`;
     if (petHealth.length > 0) {
       const latestRec = [...petHealth].sort((a, b) => b.record_date.localeCompare(a.record_date))[0];
-      const dm = formatThaiDayMonth(latestRec.record_date);
       document.getElementById('today-latest-title').innerText = latestRec.title;
-      document.getElementById('today-latest-sub').innerText = `${latestRec.weight_kg ? 'น้ำหนัก · ' : ''}${dm.day} ${dm.month}`;
+      document.getElementById('today-latest-sub').innerText = `${latestRec.weight_kg ? 'น้ำหนัก ' + latestRec.weight_kg + ' กก. · ' : ''}${formatFullThaiDate(latestRec.record_date)}`;
     } else {
       document.getElementById('today-latest-title').innerText = 'ยังไม่มีบันทึกสุขภาพ';
       document.getElementById('today-latest-sub').innerText = 'แตะเพื่อเริ่มบันทึกน้ำหนักหรือวัคซีน';
@@ -2371,7 +2616,6 @@
     document.getElementById('today-weight-count').innerHTML = `<span>${weights.length} ครั้ง</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>`;
     if (weights.length > 0) {
       const latest = weights[weights.length - 1];
-      const dmLast = formatThaiDayMonth(latest.record_date);
       document.getElementById('health-weight-badge').innerText = `${latest.weight_kg} กก.`;
       document.getElementById('hb-weight-val').innerText = `${latest.weight_kg} กก.`;
       document.getElementById('today-weight-latest').innerText = `${latest.weight_kg} กก.`;
@@ -2381,10 +2625,10 @@
         const absDiff = Math.abs(diff);
         const label = diff >= 0 ? `เพิ่ม ${absDiff} กก. จากครั้งก่อน` : `ลด ${absDiff} กก. จากครั้งก่อน`;
         document.getElementById('health-weight-delta').innerText = `${diff >= 0 ? '↑ ' + absDiff : '↓ ' + absDiff} กก.`;
-        document.getElementById('today-weight-diff').innerText = `${label} · ชั่งล่าสุด ${dmLast.day} ${dmLast.month}`;
+        document.getElementById('today-weight-diff').innerText = `${label} · ชั่งล่าสุด ${formatFullThaiDate(latest.record_date)}`;
       } else {
         document.getElementById('health-weight-delta').innerText = '';
-        document.getElementById('today-weight-diff').innerText = `ชั่งล่าสุด ${dmLast.day} ${dmLast.month}`;
+        document.getElementById('today-weight-diff').innerText = `ชั่งล่าสุด ${formatFullThaiDate(latest.record_date)}`;
       }
     } else {
       document.getElementById('health-weight-badge').innerText = '- กก.';
@@ -2507,7 +2751,7 @@
     document.getElementById('health-daily-count-sub').innerText = `บันทึกละเอียดของ${pet.name}`;
     document.getElementById('health-activity-summary').innerText = todayCare.length > 0 ? `บันทึกแล้ว ${todayCare.length} รายการ` : 'ยังไม่มี';
 
-    // Tab 3: Care Week Strip & Swipe-to-Delete Logs
+    // Tab 3: Care Week Strip & Rich Care Cards with Thai Date
     let careStripHtml = '';
     for (let i = 0; i < 7; i++) {
       const d = new Date(mon);
@@ -2524,30 +2768,36 @@
     document.getElementById('care-selected-day-title').innerText = selectedCareDate === todayStr() ? 'วันนี้' : formatFullThaiDate(selectedCareDate);
 
     const dayCareLogs = petCare.filter(c => c.log_date === selectedCareDate);
-    document.getElementById('care-status-badge').innerText = dayCareLogs.length > 0 ? `บันทึกแล้ว ${dayCareLogs.length} รายการ` : 'ครบแล้ว';
+    document.getElementById('care-status-badge').innerText = dayCareLogs.length > 0 ? `บันทึกแล้ว ${dayCareLogs.length} รายการ` : 'ยังไม่มีแผน';
 
     document.getElementById('care-log-list').innerHTML = dayCareLogs.length > 0
-      ? dayCareLogs.map(c => `
-          <div class="swipe-wrapper">
-            <div onclick="deleteCare(${c.id})" class="swipe-delete-bg">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-              <span>ลบ</span>
-            </div>
-            <div class="swipe-content p-3.5 flex items-center gap-3">
-              <span class="w-9 h-9 rounded-xl bg-[#5C3B24]/10 flex items-center justify-center shrink-0">
-                <i data-lucide="check" class="w-4 h-4 text-[#5C3B24]"></i>
-              </span>
-              <div class="min-w-0 flex-1">
-                <p class="font-bold text-sm text-[#331F12] truncate">${c.task_name}</p>
-                <p class="text-xs text-[#8C7360]">${c.category} · ${c.log_date}</p>
+      ? dayCareLogs.map(c => {
+          const iconSpec = getCareIconSpec(c.category, c.task_name);
+          const thaiDate = formatFullThaiDate(c.log_date);
+          return `
+            <div class="swipe-wrapper">
+              <div onclick="deleteCare(${c.id}, '${c.log_date}', '${c.category.replace(/'/g, '')}')" class="swipe-delete-bg">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>ลบ</span>
               </div>
-            </div>
-          </div>
-        `).join('')
+              <div class="swipe-content p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-2xl ${iconSpec.bg} flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconSpec.icon}" class="w-4 h-4 ${iconSpec.color}"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-bold text-sm text-[#331F12] truncate">${c.task_name}</p>
+                    <p class="text-xs text-[#8C7360] mt-0.5">${c.category} · ${thaiDate}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold bg-[#5C3B24]/10 text-[#5C3B24] px-2.5 py-1 rounded-full shrink-0">สำเร็จ</span>
+              </div>
+            </div>`;
+        }).join('')
       : `
         <div class="ios-card p-4 space-y-1">
           <p class="font-bold text-sm text-[#331F12]">วันนี้ยังไม่มีแผนดูแล</p>
-          <p class="text-xs text-[#8C7360]">แตะ + เพื่อเพิ่มการดูแล เช่น อาหาร ยา หรือพาเดิน</p>
+          <p class="text-xs text-[#8C7360]">แตะ + หรือกดปุ่มแตะเร็วด้านล่างเพื่อเพิ่มการดูแล</p>
         </div>`;
 
     // Add Care Full-Screen Form
@@ -2612,7 +2862,7 @@
       ? upcomingItems.map(u => `<p class="text-[#331F12] font-medium py-0.5">• ${formatFullThaiDate(u.next_due_date)}: ${u.title}</p>`).join('')
       : 'ยังไม่มีนัดที่กำลังจะถึง';
 
-    // Expense Full-Screen with Swipe-to-Delete
+    // Expense Full-Screen with Swipe-to-Delete & Thai Date
     const petExp = appState.expenses.filter(e => e.pet_id === pet.id);
     const totalAll = petExp.reduce((sum, e) => sum + Number(e.amount), 0);
     document.getElementById('total-expense-badge').innerText = totalAll > 0 ? `ยอดรวม ${totalAll.toLocaleString()} บาท` : 'จดค่าใช้จ่ายของน้อง ดูสรุปรายเดือน';
@@ -2645,7 +2895,7 @@
               <div class="space-y-0.5 min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] bg-[#5C3B24]/10 text-[#5C3B24] px-2 py-0.5 rounded-full font-bold">${e.category}</span>
-                  <span class="text-[11px] text-[#8C7360]">${e.expense_date}</span>
+                  <span class="text-[11px] text-[#8C7360]">${formatFullThaiDate(e.expense_date)}</span>
                 </div>
                 <p class="font-bold text-sm text-[#331F12] pt-0.5">${e.title}</p>
                 ${e.note ? `<p class="text-xs text-[#8C7360] leading-relaxed">${e.note}</p>` : ''}
@@ -2690,7 +2940,7 @@
 น้ำหนักล่าสุด: ${weights.length ? weights[weights.length - 1].weight_kg + ' กก.' : '-'}
 ----------------------------------------
 ประวัติวัคซีนและการรักษา:
-${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.weight_kg + ' กก.)' : ''}${h.clinic_name ? ' @ ' + h.clinic_name : ''}`).join('\n') || '- ยังไม่มีรายการ'}`;
+${petHealth.map(h => `- ${formatFullThaiDate(h.record_date)}: ${h.title}${h.weight_kg ? ' (' + h.weight_kg + ' กก.)' : ''}${h.clinic_name ? ' @ ' + h.clinic_name : ''}`).join('\n') || '- ยังไม่มีรายการ'}`;
 
     lucide.createIcons();
     bindSwipeItems();
@@ -2750,17 +3000,18 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     document.getElementById('care-goal-val').innerText = String(careGoalCount);
   }
 
-  function submitCareForm() {
+  async function submitCareForm() {
     const name = document.getElementById('care-form-name').value.trim();
     if (!name) return;
     const label = careGoalCount > 1 ? `${name} (${careGoalCount} ครั้ง/วัน)` : name;
     closeModal('modal-care');
-    pushAction('add_care', {
+    await pushAction('add_care', {
       pet_id: appState.activePetId,
       category: selectedCareFormCat || 'อาหาร & น้ำ',
       task_name: label,
       log_date: selectedCareDate || todayStr()
     });
+    showToast(`บันทึก "${name}" เรียบร้อยแล้ว`);
   }
 
   function shiftExpenseMonth(delta) {
@@ -2848,13 +3099,13 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     document.getElementById('passport-chip-label').innerText = chip || 'ยังไม่ได้ลงทะเบียน';
   }
 
-  function saveFullPetEdit() {
+  async function saveFullPetEdit() {
     const id = Number(document.getElementById('ep-id').value);
     const name = document.getElementById('ep-name').value.trim();
     if (!id || !name) return;
     const wVal = parseFloat(document.getElementById('ep-weight').value);
     closeModal('modal-edit-pet');
-    pushAction('update_pet', {
+    await pushAction('update_pet', {
       id,
       name,
       species: document.getElementById('ep-species').value,
@@ -2868,12 +3119,19 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
       new_weight: isNaN(wVal) ? null : wVal,
       today_date: todayStr()
     });
+    showToast('บันทึกข้อมูลน้องเรียบร้อยแล้ว');
   }
 
-  function deleteCurrentEditingPet() {
+  async function deleteCurrentEditingPet() {
     const id = Number(document.getElementById('ep-id').value);
     const name = document.getElementById('ep-name').value;
-    if (!confirm(`ต้องการลบ "${name}" และประวัติทั้งหมดของน้องใช่ไหม?`)) return;
+    const ok = await showConfirmDialog({
+      title: 'ลบน้องออกจากบ้าน',
+      message: `ต้องการลบ "${name}" และประวัติทั้งหมดของน้องใช่ไหม?`,
+      confirmText: 'ลบน้อง',
+      danger: true
+    });
+    if (!ok) return;
     closeModal('modal-edit-pet');
     if (appState.activePetId === id) {
       const next = appState.pets.find(p => p.id !== id);
@@ -2882,7 +3140,8 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
         localStorage.setItem('nilin_active_pet', String(next.id));
       }
     }
-    pushAction('delete_pet', { id });
+    await pushAction('delete_pet', { id });
+    showToast(`ลบ "${name}" เรียบร้อยแล้ว`);
   }
 
   function selectCareDay(ds) { selectedCareDate = ds; renderAll(); }
@@ -2924,6 +3183,7 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     const foodVal = Number(document.getElementById('food-slider').value);
     const waterVal = Number(document.getElementById('water-slider').value);
     const poopVal = document.querySelector('input[name="poop"]:checked').value;
+    const peeVal = document.querySelector('input[name="pee"]:checked').value;
     const noteVal = document.getElementById('checkin-note').value.trim();
     const foodLabel = document.getElementById('food-label').innerText;
     const waterLabel = document.getElementById('water-label').innerText;
@@ -2946,16 +3206,30 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
       })
     });
 
-    const summaryLabel = `เช็กสุขภาพประจำวัน (กิน: ${foodLabel}, น้ำ: ${waterLabel}, อึ: ${poopVal}${noteVal ? ' · ' + noteVal : ''})`;
+    const summaryLabel = `เช็กสุขภาพประจำวัน (กิน: ${foodLabel}, น้ำ: ${waterLabel}, อึ: ${poopVal}, ฉี่: ${peeVal}${noteVal ? ' · ' + noteVal : ''})`;
     await pushAction('add_care', {
       pet_id: appState.activePetId,
       category: 'สุขภาพ & สัญญาณชีพ',
       task_name: summaryLabel,
       log_date: todayStr()
     });
+    showToast('เช็กอินสุขภาพวันนี้เรียบร้อยแล้ว ✓');
   }
 
-  function submitHealth() {
+  async function resetTodayCheckin() {
+    const ok = await showConfirmDialog({
+      title: 'ยกเลิกเช็กอินวันนี้',
+      message: 'ต้องการลบการเช็กอินสุขภาพของวันนี้ออกใช่ไหม?',
+      confirmText: 'ยกเลิกเช็กอิน',
+      danger: true
+    });
+    if (!ok) return;
+    closeModal('modal-checkin');
+    await pushAction('delete_checkin', { pet_id: appState.activePetId, checkin_date: todayStr() });
+    showToast('ยกเลิกการเช็กอินวันนี้แล้ว');
+  }
+
+  async function submitHealth() {
     const type = document.getElementById('h-type').value;
     const title = document.getElementById('h-title').value.trim();
     const weightVal = parseFloat(document.getElementById('h-weight').value);
@@ -2964,7 +3238,7 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     document.getElementById('h-weight').value = '';
     document.getElementById('h-next').value = '';
     document.getElementById('h-brand').value = '';
-    pushAction('add_health', {
+    await pushAction('add_health', {
       pet_id: appState.activePetId,
       record_type: type,
       title: title || 'บันทึกสุขภาพ',
@@ -2974,27 +3248,44 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
       clinic_name: document.getElementById('h-clinic').value.trim(),
       medicine_brand: document.getElementById('h-brand').value.trim()
     });
+    showToast('บันทึกลงสมุดสุขภาพเรียบร้อยแล้ว');
   }
 
-  function deleteHealth(id) {
-    if (!confirm('ยืนยันการลบรายการบันทึกสุขภาพนี้ใช่ไหม?')) return;
-    pushAction('delete_health', { id });
+  async function deleteHealth(id) {
+    const ok = await showConfirmDialog({
+      title: 'ลบบันทึกสุขภาพ',
+      message: 'ยืนยันการลบรายการบันทึกสุขภาพนี้ใช่ไหม?',
+      confirmText: 'ลบรายการ',
+      danger: true
+    });
+    if (!ok) return;
+    await pushAction('delete_health', { id });
+    showToast('ลบรายการเรียบร้อยแล้ว');
   }
 
-  function quickCare(category, task_name) {
-    pushAction('add_care', { pet_id: appState.activePetId, category, task_name, log_date: selectedCareDate || todayStr() });
+  async function deleteCare(id, logDate, category) {
+    const ok = await showConfirmDialog({
+      title: 'ลบรายการดูแล',
+      message: 'ยืนยันการลบรายการดูแลนี้ใช่ไหม?',
+      confirmText: 'ลบรายการ',
+      danger: true
+    });
+    if (!ok) return;
+    if ((category || '').includes('สุขภาพ')) {
+      await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete_checkin',
+          payload: { pet_id: appState.activePetId, checkin_date: logDate }
+        })
+      });
+    }
+    await pushAction('delete_care', { id });
+    showToast('ลบรายการดูแลเรียบร้อยแล้ว');
   }
 
-  function quickDailyLog(category, task_name) {
-    pushAction('add_care', { pet_id: appState.activePetId, category, task_name, log_date: todayStr() });
-  }
-
-  function deleteCare(id) {
-    if (!confirm('ยืนยันการลบรายการดูแลนี้ใช่ไหม?')) return;
-    pushAction('delete_care', { id });
-  }
-
-  function submitExpense() {
+  async function submitExpense() {
     const title = document.getElementById('ex-title').value.trim();
     const amount = parseFloat(document.getElementById('ex-amount').value);
     if (!title || !amount) return;
@@ -3012,12 +3303,20 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     document.getElementById('ex-amount').value = '';
     document.getElementById('ex-note').value = '';
     document.getElementById('expense-add-form-box').classList.add('hidden');
-    pushAction('add_expense', payload);
+    await pushAction('add_expense', payload);
+    showToast('บันทึกค่าใช้จ่ายเรียบร้อยแล้ว');
   }
 
-  function deleteExpense(id) {
-    if (!confirm('ยืนยันการลบรายการค่าใช้จ่ายนี้ใช่ไหม?')) return;
-    pushAction('delete_expense', { id });
+  async function deleteExpense(id) {
+    const ok = await showConfirmDialog({
+      title: 'ลบรายการค่าใช้จ่าย',
+      message: 'ยืนยันการลบรายการค่าใช้จ่ายนี้ใช่ไหม?',
+      confirmText: 'ลบรายการ',
+      danger: true
+    });
+    if (!ok) return;
+    await pushAction('delete_expense', { id });
+    showToast('ลบค่าใช้จ่ายเรียบร้อยแล้ว');
   }
 
   function handleMomentUpload(e) {
@@ -3026,7 +3325,7 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement('canvas');
         const maxSize = 640;
         let w = img.width, h = img.height;
@@ -3035,24 +3334,32 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
         canvas.width = w;
         canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        pushAction('add_moment', {
+        await pushAction('add_moment', {
           pet_id: appState.activePetId,
           moment_date: todayStr(),
           image_data: canvas.toDataURL('image/jpeg', 0.72),
           caption: ''
         });
+        showToast('บันทึกโมเม้นท์วันนี้เรียบร้อยแล้ว');
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  function deleteMoment(id) {
-    if (!confirm('ยืนยันการลบรูปโมเม้นท์นี้ใช่ไหม?')) return;
-    pushAction('delete_moment', { id });
+  async function deleteMoment(id) {
+    const ok = await showConfirmDialog({
+      title: 'ลบรูปโมเม้นท์',
+      message: 'ยืนยันการลบรูปโมเม้นท์นี้ใช่ไหม?',
+      confirmText: 'ลบรูป',
+      danger: true
+    });
+    if (!ok) return;
+    await pushAction('delete_moment', { id });
+    showToast('ลบรูปโมเม้นท์เรียบร้อยแล้ว');
   }
 
-  function submitNewPet() {
+  async function submitNewPet() {
     const name = document.getElementById('new-pet-name').value.trim();
     if (!name) return;
     const payload = {
@@ -3064,7 +3371,8 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
       today_date: todayStr()
     };
     document.getElementById('new-pet-name').value = '';
-    pushAction('add_pet', payload);
+    await pushAction('add_pet', payload);
+    showToast(`เพิ่ม "${name}" เข้าบ้านเรียบร้อยแล้ว`);
   }
 
   function selectPet(id) {
@@ -3082,22 +3390,24 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     loadData();
   }
 
-  function saveHouseName() {
+  async function saveHouseName() {
     if (!isHouseOwner()) return;
     const name = document.getElementById('house-name-input').value.trim();
     if (!name) return;
-    pushAction('update_house', {
+    await pushAction('update_house', {
       house_id: appState.activeHouseId,
       user_email: appState.userEmail,
       name
     });
+    showToast('เปลี่ยนชื่อบ้านเรียบร้อยแล้ว');
   }
 
-  function inviteMember() {
+  async function inviteMember() {
     const email = document.getElementById('invite-email-input').value.trim();
     if (!email) return;
     document.getElementById('invite-email-input').value = '';
-    pushAction('invite_member', { house_id: appState.activeHouseId, email });
+    await pushAction('invite_member', { house_id: appState.activeHouseId, email });
+    showToast('เพิ่มสิทธิ์เจ้าของร่วมเรียบร้อยแล้ว');
   }
 
   async function joinHouseByCode() {
@@ -3111,37 +3421,45 @@ ${petHealth.map(h => `- ${h.record_date}: ${h.title}${h.weight_kg ? ' (' + h.wei
     if (res && res.ok && res.house) {
       document.getElementById('join-code-input').value = '';
       switchHouse(res.house.id);
+      showToast('เข้าร่วมบ้านเรียบร้อยแล้ว');
     }
   }
 
-  function removeMember(memberId) {
-    if (!confirm('ยืนยันการลบสมาชิกคนนี้ออกจากบ้านใช่ไหม?')) return;
-    pushAction('remove_member', { member_id: memberId });
+  async function removeMember(memberId) {
+    const ok = await showConfirmDialog({
+      title: 'ลบสมาชิกออกจากบ้าน',
+      message: 'ยืนยันการลบสมาชิกคนนี้ออกจากบ้านใช่ไหม?',
+      confirmText: 'ลบสมาชิก',
+      danger: true
+    });
+    if (!ok) return;
+    await pushAction('remove_member', { member_id: memberId });
+    showToast('ลบสมาชิกเรียบร้อยแล้ว');
   }
 
   function copyInviteCode() {
     const code = document.getElementById('house-invite-code').innerText;
     navigator.clipboard.writeText(code);
-    alert(`คัดลอกรหัสเข้าบ้าน "${code}" เรียบร้อยแล้ว`);
+    showToast(`คัดลอกรหัสเข้าบ้าน "${code}" แล้ว`);
   }
 
   function copyInviteLink() {
     const code = document.getElementById('house-invite-code').innerText;
     const inviteUrl = `${window.location.origin}/?join=${encodeURIComponent(code)}`;
     navigator.clipboard.writeText(inviteUrl);
-    alert(`คัดลอกลิงก์เชิญเข้าบ้านเรียบร้อยแล้ว:\n${inviteUrl}`);
+    showToast('คัดลอกลิงก์เชิญเข้าบ้านเรียบร้อยแล้ว');
   }
 
   function copyVetSummary() {
     const el = document.getElementById('vet-summary-text');
     navigator.clipboard.writeText(el.value);
-    alert('คัดลอกสรุปสุขภาพส่งให้คุณหมอเรียบร้อยแล้ว');
+    showToast('คัดลอกสรุปสุขภาพส่งคุณหมอแล้ว');
   }
 
   setupHorizontalScroll('quick-care-scroll', (btn) => {
     const cat = btn.getAttribute('data-cat');
     const task = btn.getAttribute('data-task');
-    if (cat && task) quickCare(cat, task);
+    if (cat && task) openCareFormPreset(cat, task);
   });
   setupHorizontalScroll('care-cat-tabs');
   setupHorizontalScroll('expense-filter-tabs');
