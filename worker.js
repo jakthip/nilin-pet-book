@@ -84,7 +84,6 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE pets ADD COLUMN house_id INTEGER DEFAULT 1").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE expenses ADD COLUMN note TEXT").run(); } catch (e) {}
 
-  // Ensure legacy Nilin data belongs strictly to House 1
   await db.prepare("UPDATE pets SET house_id = 1 WHERE house_id IS NULL").run();
 
   const houseCount = await db.prepare("SELECT COUNT(*) as cnt FROM houses").first();
@@ -117,7 +116,6 @@ export default {
           const clientSetting = await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'google_client_id'").first();
           const googleClientId = clientSetting ? clientSetting.value : "";
 
-          // Block unauthenticated access: never return any house or pet data without a verified user
           if (!userEmail) {
             return Response.json({
               ok: true,
@@ -162,7 +160,6 @@ export default {
 
           let houses = memberHouses.results || [];
 
-          // If user somehow has no house yet, create a private empty house for them
           if (houses.length === 0) {
             const inviteCode = makeInviteCode();
             const houseName = `บ้านของ${(currentUser.name || userEmail.split("@")[0]).split(" ")[0]}`;
@@ -180,7 +177,13 @@ export default {
           const activeHouse = houses.find(h => h.id === requestedHouseId) || houses[0];
 
           const [members, pets] = await Promise.all([
-            env.DB.prepare("SELECT * FROM house_members WHERE house_id = ? ORDER BY id ASC").bind(activeHouse.id).all(),
+            env.DB.prepare(`
+              SELECT hm.*, COALESCE(u.avatar_url, '') AS avatar_url, COALESCE(NULLIF(u.name, ''), hm.user_name) AS display_name
+              FROM house_members hm
+              LEFT JOIN users u ON LOWER(hm.user_email) = LOWER(u.email)
+              WHERE hm.house_id = ?
+              ORDER BY hm.id ASC
+            `).bind(activeHouse.id).all(),
             env.DB.prepare("SELECT * FROM pets WHERE house_id = ? ORDER BY id ASC").bind(activeHouse.id).all()
           ]);
 
@@ -262,12 +265,10 @@ export default {
               "UPDATE house_members SET user_name = ? WHERE LOWER(user_email) = ? AND (user_name IS NULL OR user_name = '')"
             ).bind(name, email).run();
 
-            // Check if this email was already invited to any house (e.g., Nilin's house)
             const existingMembership = await env.DB.prepare(
               "SELECT * FROM house_members WHERE LOWER(user_email) = ?"
             ).bind(email).first();
 
-            // If NOT invited anywhere, create a brand-new separate house with NO shared pets
             if (!existingMembership) {
               const inviteCode = makeInviteCode();
               const houseName = `บ้านของ${name.split(" ")[0]}`;
