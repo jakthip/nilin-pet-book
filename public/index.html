@@ -2,7 +2,9 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>สมุดสัตว์เลี้ยง | Pet Care Book</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icon.png" />
@@ -28,14 +30,21 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
-    body {
+    html, body {
       font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
       margin: 0;
       padding-bottom: 108px;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
+    }
+    input, select, textarea {
+      font-size: 16px !important;
     }
     .ios-card {
       background: var(--surface);
@@ -118,7 +127,7 @@
     </div>
   </div>
 
-  <!-- ==================== GATE 2: EMPTY HOUSE ONBOARDING (FOR NEW ACCOUNTS) ==================== -->
+  <!-- ==================== GATE 2: EMPTY HOUSE ONBOARDING ==================== -->
   <div id="onboarding-gate-screen" class="hidden min-h-screen max-w-md mx-auto px-5 py-8 flex flex-col justify-center space-y-4">
     <div class="flex items-center justify-between px-1">
       <div class="flex items-center gap-2.5">
@@ -143,18 +152,18 @@
       </div>
 
       <div class="space-y-2.5">
-        <input id="onboard-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยงของคุณ เช่น ถุงทอง, มีบุญ..." class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-4 py-3 text-sm outline-none" />
+        <input id="onboard-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยงของคุณ เช่น ถุงทอง, มีบุญ..." class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-4 py-3 outline-none" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="onboard-pet-species" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-xs outline-none">
+          <select id="onboard-pet-species" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none">
             <option value="แมว">แมว</option>
             <option value="สุนัข">สุนัข</option>
             <option value="สัตว์เลี้ยงอื่นๆ">อื่นๆ</option>
           </select>
-          <select id="onboard-pet-gender" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-xs outline-none">
+          <select id="onboard-pet-gender" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none">
             <option value="เมีย">เพศเมีย</option>
             <option value="ผู้">เพศผู้</option>
           </select>
-          <select id="onboard-pet-neutered" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-xs outline-none">
+          <select id="onboard-pet-neutered" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none">
             <option value="1">ทำหมันแล้ว</option>
             <option value="0">ยังไม่ทำหมัน</option>
           </select>
@@ -174,13 +183,13 @@
         </div>
       </div>
       <div class="flex gap-2">
-        <input id="onboard-join-code" type="text" placeholder="กรอกรหัสเชิญ 6 หลัก" class="flex-1 bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-4 py-2.5 text-xs uppercase outline-none" />
+        <input id="onboard-join-code" type="text" placeholder="กรอกรหัสเชิญ 6 หลัก" class="flex-1 bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-4 py-2.5 uppercase outline-none" />
         <button onclick="joinHouseFromOnboarding()" class="btn-soft-yellow px-4 py-2.5 text-xs shrink-0">เข้าร่วมบ้าน</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN APP SHELL (SHOWN ONLY WHEN AUTHENTICATED + HAS PET) ==================== -->
+  <!-- ==================== MAIN APP SHELL ==================== -->
   <div id="main-app-shell" class="hidden max-w-md mx-auto min-h-screen px-4 pt-4">
 
     <!-- ==================== TAB 1: วันนี้ ==================== -->
@@ -635,7 +644,7 @@
           </label>
         </div>
       </div>
-      <input id="checkin-note" type="text" placeholder="บันทึกอาการหรือรายละเอียดเพิ่มเติม..." class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 text-sm outline-none" />
+      <input id="checkin-note" type="text" placeholder="บันทึกอาการหรือรายละเอียดเพิ่มเติม..." class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 outline-none" />
       <button onclick="submitCheckin()" class="btn-cta w-full py-3.5 text-sm">บันทึกเช็กอินวันนี้</button>
     </div>
   </div>
@@ -649,29 +658,29 @@
         <h3 class="text-base font-bold text-[#5C3D28]">เพิ่มบันทึกสมุดสุขภาพ</h3>
         <div class="w-8"></div>
       </div>
-      <select id="h-type" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 text-sm outline-none">
+      <select id="h-type" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 outline-none">
         <option value="weight">ชั่งน้ำหนัก</option>
         <option value="flea_tick">ป้องกันเห็บหมัด</option>
         <option value="vaccine">ฉีดวัคซีน</option>
         <option value="deworm">ถ่ายพยาธิ</option>
         <option value="checkup">ตรวจสุขภาพ / หาหมอ</option>
       </select>
-      <input id="h-title" type="text" placeholder="หัวข้อ เช่น ชั่งน้ำหนัก / ป้องกันเห็บหมัด" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 text-sm outline-none" />
+      <input id="h-title" type="text" placeholder="หัวข้อ เช่น ชั่งน้ำหนัก / ป้องกันเห็บหมัด" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-3 outline-none" />
       <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label class="text-[11px] font-medium text-[#9C7E68] px-1">วันที่บันทึก</label>
-          <input id="h-date" type="date" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-sm outline-none mt-0.5" />
+          <input id="h-date" type="date" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none mt-0.5" />
         </div>
         <div>
           <label class="text-[11px] font-medium text-[#9C7E68] px-1">นัดรอบถัดไป (ถ้ามี)</label>
-          <input id="h-next" type="date" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-sm outline-none mt-0.5" />
+          <input id="h-next" type="date" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none mt-0.5" />
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <input id="h-weight" type="number" step="0.01" placeholder="น้ำหนัก (กก.)" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 text-sm outline-none" />
-        <input id="h-clinic" type="text" value="โรงพยาบาลสัตว์สมายเพ็ทส์" placeholder="คลินิก/โรงพยาบาล" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 text-sm outline-none" />
+        <input id="h-weight" type="number" step="0.01" placeholder="น้ำหนัก (กก.)" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 outline-none" />
+        <input id="h-clinic" type="text" value="โรงพยาบาลสัตว์สมายเพ็ทส์" placeholder="คลินิก/โรงพยาบาล" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 outline-none" />
       </div>
-      <input id="h-brand" type="text" placeholder="ยี่ห้อยา / วัคซีน (เช่น Revolution Zoetis)" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 text-sm outline-none" />
+      <input id="h-brand" type="text" placeholder="ยี่ห้อยา / วัคซีน (เช่น Revolution Zoetis)" class="w-full bg-white border border-[#ECE5D8] rounded-2xl px-4 py-2.5 outline-none" />
       <button onclick="submitHealth()" class="btn-cta w-full py-3.5 text-sm">บันทึกลงสมุดสุขภาพ</button>
     </div>
   </div>
@@ -709,19 +718,19 @@
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3D28]">เพิ่มรายการใหม่</p>
         <div class="grid grid-cols-2 gap-2">
-          <select id="ex-cat" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-xs font-medium outline-none">
+          <select id="ex-cat" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 font-medium outline-none">
             <option value="อาหารและขนม">อาหารและขนม</option>
             <option value="ค่ารักษา/วัคซีน">ค่ารักษา / วัคซีน / ยา</option>
             <option value="ทรายแมว/ของใช้">ทรายแมว / ของใช้</option>
             <option value="อาบน้ำตัดขน">อาบน้ำตัดขน</option>
           </select>
-          <input id="ex-date" type="date" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-xs outline-none" />
+          <input id="ex-date" type="date" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none" />
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <input id="ex-title" type="text" placeholder="ชื่อรายการ เช่น อาหารเปียก" class="col-span-2 w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
-          <input id="ex-amount" type="number" placeholder="บาท" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 text-xs outline-none" />
+          <input id="ex-title" type="text" placeholder="ชื่อรายการ เช่น อาหารเปียก" class="col-span-2 w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
+          <input id="ex-amount" type="number" placeholder="บาท" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3 py-2.5 outline-none" />
         </div>
-        <input id="ex-note" type="text" placeholder="โน้ตรายละเอียดเพิ่มเติม (เช่น ยี่ห้อ, คลินิก, จำนวนซอง)..." class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
+        <input id="ex-note" type="text" placeholder="โน้ตรายละเอียดเพิ่มเติม (เช่น ยี่ห้อ, คลินิก, จำนวนซอง)..." class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
         <button onclick="submitExpense()" class="btn-cta w-full py-3 text-xs">บันทึกลงสมุดค่าใช้จ่าย</button>
       </div>
       <div id="expense-filter-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
@@ -744,7 +753,7 @@
         <h3 class="text-base font-bold text-[#5C3D28]">สรุปข้อมูลสุขภาพส่งคุณหมอ</h3>
         <div class="w-8"></div>
       </div>
-      <textarea id="vet-summary-text" rows="10" readonly class="w-full bg-white border border-[#ECE5D8] rounded-2xl p-4 text-xs leading-relaxed text-[#5C3D28] outline-none"></textarea>
+      <textarea id="vet-summary-text" rows="10" readonly class="w-full bg-white border border-[#ECE5D8] rounded-2xl p-4 leading-relaxed text-[#5C3D28] outline-none"></textarea>
       <button onclick="copyVetSummary()" class="btn-cta w-full py-3.5 text-sm flex items-center justify-center gap-2">
         <i data-lucide="copy" class="w-4 h-4"></i>
         <span>คัดลอกข้อความส่งให้คุณหมอ</span>
@@ -768,18 +777,18 @@
           <button onclick="cancelEditPet()" class="text-xs text-[#9C7E68]">ยกเลิก</button>
         </div>
         <input id="edit-pet-id" type="hidden" />
-        <input id="edit-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
+        <input id="edit-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="edit-pet-species" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 text-xs outline-none">
+          <select id="edit-pet-species" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 outline-none">
             <option value="แมว">แมว</option>
             <option value="สุนัข">สุนัข</option>
             <option value="สัตว์เลี้ยงอื่นๆ">อื่นๆ</option>
           </select>
-          <select id="edit-pet-gender" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 text-xs outline-none">
+          <select id="edit-pet-gender" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 outline-none">
             <option value="เมีย">เพศเมีย</option>
             <option value="ผู้">เพศผู้</option>
           </select>
-          <select id="edit-pet-neutered" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 text-xs outline-none">
+          <select id="edit-pet-neutered" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 outline-none">
             <option value="1">ทำหมันแล้ว</option>
             <option value="0">ยังไม่ทำหมัน</option>
           </select>
@@ -788,18 +797,18 @@
       </div>
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3D28]">เพิ่มสมาชิกใหม่ในบ้าน</p>
-        <input id="new-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น เต้าหู้, ทามะ..." class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
+        <input id="new-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น เต้าหู้, ทามะ..." class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="new-pet-species" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 text-xs outline-none">
+          <select id="new-pet-species" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 outline-none">
             <option value="แมว">แมว</option>
             <option value="สุนัข">สุนัข</option>
             <option value="สัตว์เลี้ยงอื่นๆ">อื่นๆ</option>
           </select>
-          <select id="new-pet-gender" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 text-xs outline-none">
+          <select id="new-pet-gender" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 outline-none">
             <option value="เมีย">เพศเมีย</option>
             <option value="ผู้">เพศผู้</option>
           </select>
-          <select id="new-pet-neutered" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 text-xs outline-none">
+          <select id="new-pet-neutered" class="bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-2.5 py-2 outline-none">
             <option value="1">ทำหมันแล้ว</option>
             <option value="0">ยังไม่ทำหมัน</option>
           </select>
@@ -828,7 +837,7 @@
         <div>
           <p class="text-[11px] text-[#9C7E68]">ชื่อบ้านปัจจุบัน</p>
           <div class="flex items-center gap-2 mt-1">
-            <input id="house-name-input" type="text" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-xl px-3 py-1.5 text-sm font-bold text-[#5C3D28] outline-none" />
+            <input id="house-name-input" type="text" class="w-full bg-[#FAF8F3] border border-[#ECE5D8] rounded-xl px-3 py-1.5 font-bold text-[#5C3D28] outline-none" />
             <button onclick="saveHouseName()" class="btn-soft-yellow px-3 py-1.5 text-xs shrink-0">บันทึก</button>
           </div>
         </div>
@@ -849,7 +858,7 @@
         <p class="text-xs font-bold text-[#5C3D28]">เพิ่มเจ้าของร่วมด้วยอีเมล Google</p>
         <p class="text-[11px] text-[#9C7E68]">เมื่ออีกฝ่ายล็อกอินด้วยบัญชี Google นี้ จะเห็นน้อง ๆ และบันทึกทั้งหมดร่วมกันทันที</p>
         <div class="flex gap-2">
-          <input id="invite-email-input" type="email" placeholder="example@gmail.com" class="flex-1 bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
+          <input id="invite-email-input" type="email" placeholder="example@gmail.com" class="flex-1 bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 outline-none" />
           <button onclick="inviteMember()" class="btn-cta px-4 py-2.5 text-xs shrink-0">เพิ่มสิทธิ์</button>
         </div>
       </div>
@@ -862,7 +871,7 @@
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3D28]">เข้าร่วมบ้านของคนอื่นด้วยรหัสเชิญ</p>
         <div class="flex gap-2">
-          <input id="join-code-input" type="text" placeholder="กรอกรหัส 6 หลัก เช่น NILIN1" class="flex-1 bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 text-xs uppercase outline-none" />
+          <input id="join-code-input" type="text" placeholder="กรอกรหัส 6 หลัก เช่น NILIN1" class="flex-1 bg-[#FAF8F3] border border-[#ECE5D8] rounded-2xl px-3.5 py-2.5 uppercase outline-none" />
           <button onclick="joinHouseByCode()" class="btn-soft-yellow px-4 py-2.5 text-xs shrink-0">เข้าร่วม</button>
         </div>
       </div>
@@ -870,6 +879,14 @@
   </div>
 
 <script>
+  // Strict Mobile Zoom Lock (iOS Safari Pinch & Double-Tap Prevention)
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+
   const CARE_CATEGORIES = ['ทั้งหมด', 'อาหาร & น้ำ', 'กิจกรรม & ขับถ่าย', 'กรูมมิ่ง & อนามัย', 'การแพทย์'];
   const EXPENSE_CATEGORIES = ['ทั้งหมด', 'อาหารและขนม', 'ค่ารักษา/วัคซีน', 'ทรายแมว/ของใช้', 'อาบน้ำตัดขน'];
   let activeCareCategory = 'ทั้งหมด';
@@ -1112,7 +1129,6 @@
     const onboardGate = document.getElementById('onboarding-gate-screen');
     const mainShell = document.getElementById('main-app-shell');
 
-    // 1. Not logged in -> Show Login Screen ONLY
     if (!appState.authenticated || !appState.currentUser) {
       authGate.classList.remove('hidden');
       onboardGate.classList.add('hidden');
@@ -1122,7 +1138,6 @@
       return;
     }
 
-    // 2. Logged in, but new empty house with 0 pets -> Show Onboarding / Join House Screen
     if (!appState.pets || appState.pets.length === 0) {
       authGate.classList.add('hidden');
       onboardGate.classList.remove('hidden');
@@ -1134,7 +1149,6 @@
       return;
     }
 
-    // 3. Logged in AND has pets -> Show Main App
     authGate.classList.add('hidden');
     onboardGate.classList.add('hidden');
     mainShell.classList.remove('hidden');
@@ -1155,7 +1169,7 @@
     document.getElementById('auth-profile-box').innerHTML = `
       <div class="flex items-center gap-3 min-w-0">
         ${user.avatar_url
-          ? `<img src="${user.avatar_url}" class="w-12 h-12 rounded-full object-cover border border-[#ECE5D8] shrink-0" />`
+          ? `<img src="${user.avatar_url}" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border border-[#ECE5D8] shrink-0" />`
           : `<div class="w-12 h-12 rounded-full bg-[#805638] text-white font-bold text-lg flex items-center justify-center shrink-0">${(user.name || 'U')[0].toUpperCase()}</div>`
         }
         <div class="min-w-0">
@@ -1168,7 +1182,7 @@
         <span>ออกจากระบบ</span>
       </button>`;
 
-    // House Modal Data
+    // House Modal Data with Google Profile Avatars
     document.getElementById('house-name-input').value = house.name;
     document.getElementById('house-invite-code').innerText = house.invite_code;
 
@@ -1184,20 +1198,25 @@
       houseSwitcher.classList.add('hidden');
     }
 
-    document.getElementById('house-members-list').innerHTML = appState.members.map(m => `
-      <div class="p-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-8 h-8 rounded-full bg-[#FAF8F3] border border-[#ECE5D8] flex items-center justify-center shrink-0">
-            <i data-lucide="user-check" class="w-4 h-4 text-[#4B8B6B]"></i>
-          </span>
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-[#5C3D28] truncate">${m.user_name || m.user_email}</p>
-            <p class="text-[11px] text-[#9C7E68] truncate">${m.user_email} · ${m.role === 'owner' ? 'ผู้สร้างบ้าน' : 'เจ้าของร่วม'}</p>
+    document.getElementById('house-members-list').innerHTML = appState.members.map(m => {
+      const mName = m.display_name || m.user_name || m.user_email;
+      const initial = (mName || 'U').replace(/^[0-9\s]+/, '')[0] || 'U';
+      return `
+        <div class="p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            ${m.avatar_url
+              ? `<img src="${m.avatar_url}" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover border border-[#ECE5D8] shrink-0" />`
+              : `<span class="w-9 h-9 rounded-full bg-[#FFF5D6] border border-[#ECE5D8] text-[#805638] font-bold text-xs flex items-center justify-center shrink-0">${initial.toUpperCase()}</span>`
+            }
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-[#5C3D28] truncate">${mName}</p>
+              <p class="text-[11px] text-[#9C7E68] truncate">${m.user_email} · ${m.role === 'owner' ? 'ผู้สร้างบ้าน' : 'เจ้าของร่วม'}</p>
+            </div>
           </div>
+          ${m.role !== 'owner' ? `<button onclick="removeMember(${m.id})" class="text-xs text-[#D9534F] px-2 py-1 shrink-0">ลบ</button>` : ''}
         </div>
-        ${m.role !== 'owner' ? `<button onclick="removeMember(${m.id})" class="text-xs text-[#D9534F] px-2 py-1">ลบ</button>` : ''}
-      </div>
-    `).join('');
+      `;
+    }).join('');
 
     // 7-Day Calendar Strip
     const days = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
