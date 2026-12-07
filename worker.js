@@ -32,10 +32,13 @@ async function ensureSchema(db) {
       house_id INTEGER NOT NULL,
       name TEXT NOT NULL,
       species TEXT DEFAULT 'แมว',
+      breed TEXT DEFAULT '',
+      microchip TEXT DEFAULT '',
+      allergies TEXT DEFAULT '',
       gender TEXT DEFAULT 'เมีย',
-      birth_date TEXT,
+      birth_date TEXT DEFAULT '',
       is_neutered INTEGER DEFAULT 1,
-      avatar_url TEXT
+      avatar_url TEXT DEFAULT ''
     )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS daily_checkins (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -90,6 +93,10 @@ async function ensureSchema(db) {
   ]);
 
   try { await db.prepare("ALTER TABLE pets ADD COLUMN house_id INTEGER DEFAULT 1").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE pets ADD COLUMN breed TEXT DEFAULT ''").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE pets ADD COLUMN microchip TEXT DEFAULT ''").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE pets ADD COLUMN allergies TEXT DEFAULT ''").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE pets ADD COLUMN avatar_url TEXT DEFAULT ''").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE expenses ADD COLUMN note TEXT").run(); } catch (e) {}
 
   const houseCount = await db.prepare("SELECT COUNT(*) as cnt FROM houses").first();
@@ -160,7 +167,7 @@ export default {
           }
 
           const memberHouses = await env.DB.prepare(`
-            SELECT h.* FROM houses h
+            SELECT h.*, hm.role AS member_role FROM houses h
             INNER JOIN house_members hm ON h.id = hm.house_id
             WHERE LOWER(hm.user_email) = ?
             ORDER BY h.id ASC
@@ -178,7 +185,7 @@ export default {
             await env.DB.prepare(
               "INSERT INTO house_members (house_id, user_email, user_name, role) VALUES (?, ?, ?, 'owner')"
             ).bind(newHouseId, userEmail, currentUser.name || "").run();
-            const createdHouse = await env.DB.prepare("SELECT * FROM houses WHERE id = ?").bind(newHouseId).first();
+            const createdHouse = await env.DB.prepare("SELECT *, 'owner' AS member_role FROM houses WHERE id = ?").bind(newHouseId).first();
             if (createdHouse) houses = [createdHouse];
           }
 
@@ -244,11 +251,7 @@ export default {
         try {
           const { action, payload } = await request.json();
 
-          if (action === "save_google_client_id") {
-            await env.DB.prepare(
-              "INSERT INTO app_settings (key, value) VALUES ('google_client_id', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-            ).bind((payload.clientId || "").trim()).run();
-          } else if (action === "google_login") {
+          if (action === "google_login") {
             let email = "";
             let name = "";
             let picture = "";
@@ -277,7 +280,6 @@ export default {
               "UPDATE house_members SET user_name = ? WHERE LOWER(user_email) = ? AND (user_name IS NULL OR user_name = '')"
             ).bind(name, email).run();
 
-            // If user logged in from an invite link (?join=CODE), auto-join that house immediately
             let joinedHouseId = 0;
             const joinCode = (payload.join_code || "").trim().toUpperCase();
             if (joinCode) {
@@ -309,6 +311,15 @@ export default {
             const user = await env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(email).first();
             return Response.json({ ok: true, user, joinedHouseId });
           } else if (action === "update_house") {
+            const requester = (payload.user_email || "").trim().toLowerCase();
+            const house = await env.DB.prepare("SELECT * FROM houses WHERE id = ?").bind(payload.house_id).first();
+            const ownerMember = await env.DB.prepare(
+              "SELECT * FROM house_members WHERE house_id = ? AND LOWER(user_email) = ? AND role = 'owner'"
+            ).bind(payload.house_id, requester).first();
+
+            if (!house || (house.owner_email.toLowerCase() !== requester && !ownerMember)) {
+              return Response.json({ ok: false, error: "เฉพาะผู้สร้างบ้านเท่านั้นที่สามารถเปลี่ยนชื่อบ้านได้" }, { status: 403 });
+            }
             await env.DB.prepare("UPDATE houses SET name = ? WHERE id = ?")
               .bind(payload.name, payload.house_id).run();
           } else if (action === "invite_member") {
@@ -400,27 +411,45 @@ export default {
           } else if (action === "delete_moment") {
             await env.DB.prepare("DELETE FROM pet_moments WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_pet") {
-            await env.DB.prepare(
-              "INSERT INTO pets (house_id, name, species, gender, birth_date, is_neutered) VALUES (?, ?, ?, ?, ?, ?)"
+            const ins = await env.DB.prepare(
+              "INSERT INTO pets (house_id, name, species, breed, microchip, allergies, gender, birth_date, is_neutered, avatar_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             ).bind(
               payload.house_id,
               payload.name,
               payload.species || "แมว",
-              payload.gender || "เมีย",
-              payload.birth_date || "",
-              payload.is_neutered ? 1 : 0
-            ).run();
-          } else if (action === "update_pet") {
-            await env.DB.prepare(
-              "UPDATE pets SET name = ?, species = ?, gender = ?, birth_date = ?, is_neutered = ? WHERE id = ?"
-            ).bind(
-              payload.name,
-              payload.species || "แมว",
+              payload.breed || "",
+              payload.microchip || "",
+              payload.allergies || "",
               payload.gender || "เมีย",
               payload.birth_date || "",
               payload.is_neutered ? 1 : 0,
+              payload.avatar_url || ""
+            ).run();
+            if (payload.initial_weight && Number(payload.initial_weight) > 0) {
+              await env.DB.prepare(
+                "INSERT INTO health_records (pet_id, record_type, title, record_date, weight_kg) VALUES (?, 'weight', 'ชั่งน้ำหนัก', ?, ?)"
+              ).bind(ins.meta.last_row_id, payload.today_date || new Date().toISOString().split("T")[0], Number(payload.initial_weight)).run();
+            }
+          } else if (action === "update_pet") {
+            await env.DB.prepare(
+              "UPDATE pets SET name = ?, species = ?, breed = ?, microchip = ?, allergies = ?, gender = ?, birth_date = ?, is_neutered = ?, avatar_url = ? WHERE id = ?"
+            ).bind(
+              payload.name,
+              payload.species || "แมว",
+              payload.breed || "",
+              payload.microchip || "",
+              payload.allergies || "",
+              payload.gender || "เมีย",
+              payload.birth_date || "",
+              payload.is_neutered ? 1 : 0,
+              payload.avatar_url !== undefined ? payload.avatar_url : "",
               payload.id
             ).run();
+            if (payload.new_weight && Number(payload.new_weight) > 0) {
+              await env.DB.prepare(
+                "INSERT INTO health_records (pet_id, record_type, title, record_date, weight_kg) VALUES (?, 'weight', 'ชั่งน้ำหนัก', ?, ?)"
+              ).bind(payload.id, payload.today_date || new Date().toISOString().split("T")[0], Number(payload.new_weight)).run();
+            }
           } else if (action === "delete_pet") {
             await env.DB.prepare("DELETE FROM pets WHERE id = ?").bind(payload.id).run();
             await env.DB.prepare("DELETE FROM daily_checkins WHERE pet_id = ?").bind(payload.id).run();
