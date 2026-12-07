@@ -1,0 +1,16 @@
+{
+  "name": "nilin-pet-book",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nilin-db",
+      "database_id": "3cff015b-cebe-4793-4bd6-15450f41c6b6"
+    }
+  ]
+}
