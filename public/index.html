@@ -696,22 +696,26 @@
           <div id="auth-profile-box" class="p-4"></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openModal('modal-house')" class="ios-card p-3.5 flex flex-col items-start text-left active:scale-[0.98] transition-transform min-w-0">
-            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24] text-white flex items-center justify-center shadow-sm"><i data-lucide="home" class="w-5 h-5"></i></span>
-            <p class="text-[10px] text-[#8C7360] mt-3">บ้านที่กำลังใช้งาน</p>
-            <div class="w-full flex items-center gap-1 mt-0.5">
-              <p id="more-house-name" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">บ้านนี้มีรัก</p>
-              <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+          <button onclick="openModal('modal-house')" class="ios-card p-3.5 flex items-center gap-3 text-left active:scale-[0.98] transition-transform min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24] text-white flex items-center justify-center shadow-sm shrink-0"><i data-lucide="home" class="w-5 h-5"></i></span>
+            <div class="flex-1 min-w-0">
+              <p class="text-[10px] text-[#8C7360] truncate">บ้านที่กำลังใช้งาน</p>
+              <div class="flex items-center gap-1 mt-0.5">
+                <p id="more-house-name" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">บ้านนี้มีรัก</p>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+              </div>
             </div>
           </button>
-          <button onclick="openModal('modal-switch-pet')" class="ios-card p-3.5 flex flex-col items-start text-left active:scale-[0.98] transition-transform min-w-0">
-            <span class="w-10 h-10 rounded-2xl bg-[#F4E9DC] flex items-center justify-center overflow-hidden shadow-sm">
+          <button onclick="openModal('modal-switch-pet')" class="ios-card p-3.5 flex items-center gap-3 text-left active:scale-[0.98] transition-transform min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-[#F4E9DC] flex items-center justify-center overflow-hidden shadow-sm shrink-0">
               <img id="more-pet-avatar" src="/Nilin%20Book.png" class="w-9 h-9 pet-cutout" />
             </span>
-            <p class="text-[10px] text-[#8C7360] mt-3">สัตว์เลี้ยงที่กำลังดู</p>
-            <div class="w-full flex items-center gap-1 mt-0.5">
-              <p id="pet-count-badge" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">0 ตัว</p>
-              <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <p class="text-[10px] text-[#8C7360] truncate">สัตว์เลี้ยงที่กำลังดู</p>
+              <div class="flex items-center gap-1 mt-0.5">
+                <p id="pet-count-badge" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">0 ตัว</p>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+              </div>
             </div>
           </button>
         </div>
@@ -721,15 +725,19 @@
       <div class="space-y-2.5">
         <p class="px-1 text-[11px] font-bold tracking-wide text-[#8C7360]">ทางลัด</p>
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openModal('modal-vet-summary')" class="ios-card p-4 text-left active:scale-[0.98] transition-transform">
-            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24] flex items-center justify-center shadow-sm"><i data-lucide="stethoscope" class="w-5 h-5 text-white"></i></span>
-            <p class="font-bold text-sm text-[#331F12] mt-3">สรุปให้คุณหมอ</p>
-            <p id="more-vet-sub" class="text-[11px] text-[#8C7360] mt-0.5">สุขภาพและประวัติล่าสุด</p>
+          <button onclick="openModal('modal-vet-summary')" class="ios-card p-3.5 flex items-center gap-3 text-left active:scale-[0.98] transition-transform min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24] flex items-center justify-center shadow-sm shrink-0"><i data-lucide="stethoscope" class="w-5 h-5 text-white"></i></span>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-sm text-[#331F12] leading-tight">สรุปให้คุณหมอ</p>
+              <p id="more-vet-sub" class="text-[10px] text-[#8C7360] mt-1 leading-snug line-clamp-2">สุขภาพและประวัติล่าสุด</p>
+            </div>
           </button>
-          <button onclick="openModal('modal-expense')" class="ios-card p-4 text-left active:scale-[0.98] transition-transform">
-            <span class="w-10 h-10 rounded-2xl bg-[#C97A3D] flex items-center justify-center shadow-sm"><i data-lucide="wallet-cards" class="w-5 h-5 text-white"></i></span>
-            <p class="font-bold text-sm text-[#331F12] mt-3">บันทึกค่าใช้จ่าย</p>
-            <p id="more-gallery-sub" class="text-[11px] text-[#8C7360] mt-0.5">เพิ่มรายการใหม่อย่างรวดเร็ว</p>
+          <button onclick="openModal('modal-expense')" class="ios-card p-3.5 flex items-center gap-3 text-left active:scale-[0.98] transition-transform min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-[#C97A3D] flex items-center justify-center shadow-sm shrink-0"><i data-lucide="wallet-cards" class="w-5 h-5 text-white"></i></span>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-sm text-[#331F12] leading-tight">บันทึกค่าใช้จ่าย</p>
+              <p id="more-gallery-sub" class="text-[10px] text-[#8C7360] mt-1 leading-snug line-clamp-2">เพิ่มรายการใหม่อย่างรวดเร็ว</p>
+            </div>
           </button>
         </div>
       </div>
@@ -3393,6 +3401,7 @@ ${petHealth.map(h => `- ${formatFullThaiDate(h.record_date)}: ${h.title}${h.weig
       const foodLabel = document.getElementById('food-label').innerText;
       const waterLabel = document.getElementById('water-label').innerText;
       const summaryLabel = `เช็กสุขภาพประจำวัน (กิน: ${foodLabel}, น้ำ: ${waterLabel}, อึ: ${poopVal}, ฉี่: ${peeVal}${noteVal ? ' · ' + noteVal : ''})`;
+      closeModal('modal-checkin');
       const result = await pushAction('save_daily_checkin', {
         pet_id: appState.activePetId,
         checkin_date: todayStr(),
@@ -3404,9 +3413,11 @@ ${petHealth.map(h => `- ${formatFullThaiDate(h.record_date)}: ${h.title}${h.weig
         summary_label: summaryLabel
       });
       if (result && result.ok) {
-        closeModal('modal-checkin');
         document.getElementById('checkin-note').value = '';
+        switchTab('today');
         showToast('เช็กอินสุขภาพวันนี้เรียบร้อยแล้ว');
+      } else {
+        openModal('modal-checkin');
       }
     }
   async function resetTodayCheckin() {
