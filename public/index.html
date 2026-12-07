@@ -1704,6 +1704,7 @@
     googleClientId: '',
     currentUser: null,
     userEmail: localStorage.getItem('nilin_user_email') || '',
+    sessionToken: localStorage.getItem('nilin_session_token') || '',
     activeHouseId: Number(localStorage.getItem('nilin_active_house') || 0),
     activePetId: Number(localStorage.getItem('nilin_active_pet') || 0),
     houses: [],
@@ -2134,7 +2135,9 @@
         email: appState.userEmail || '',
         house_id: String(appState.activeHouseId || 0)
       });
-      const res = await fetch('/api/sync?' + qs.toString());
+      const res = await fetch('/api/sync?' + qs.toString(), {
+        headers: appState.sessionToken ? { 'Authorization': `Bearer ${appState.sessionToken}` } : {}
+      });
       if (res.ok) {
         const data = await res.json();
         if (data.ok) {
@@ -2146,25 +2149,19 @@
           if (!data.authenticated) {
             appState.userEmail = '';
             localStorage.removeItem('nilin_user_email');
+            localStorage.removeItem('nilin_session_token');
+            appState.sessionToken = '';
           } else {
             const pendingJoin = localStorage.getItem('nilin_pending_join');
             if (pendingJoin) {
               localStorage.removeItem('nilin_pending_join');
-              const joinRes = await fetch('/api/sync', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  action: 'join_house',
-                  payload: {
-                    invite_code: pendingJoin,
-                    user_email: appState.userEmail,
-                    user_name: data.currentUser ? data.currentUser.name : ''
-                  }
-                })
-              }).then(r => r.json());
-              if (joinRes && joinRes.ok && joinRes.house) {
-                appState.activeHouseId = joinRes.house.id;
-                localStorage.setItem('nilin_active_house', String(joinRes.house.id));
+              const joinResult = await pushAction('join_house', {
+                invite_code: pendingJoin,
+                user_name: data.currentUser ? data.currentUser.name : ''
+              });
+              if (joinResult && joinResult.ok && joinResult.house) {
+                appState.activeHouseId = joinResult.house.id;
+                localStorage.setItem('nilin_active_house', String(joinResult.house.id));
                 return loadData();
               }
             }
@@ -2182,7 +2179,10 @@
     try {
       const res = await fetch('/api/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(appState.sessionToken ? { 'Authorization': `Bearer ${appState.sessionToken}` } : {})
+        },
         body: JSON.stringify({ action, payload })
       });
       let result;
@@ -2226,6 +2226,10 @@
       localStorage.removeItem('nilin_pending_join');
       appState.userEmail = result.user.email;
       localStorage.setItem('nilin_user_email', result.user.email);
+      if (result.sessionToken) {
+        appState.sessionToken = result.sessionToken;
+        localStorage.setItem('nilin_session_token', result.sessionToken);
+      }
       if (result.joinedHouseId) {
         appState.activeHouseId = result.joinedHouseId;
         localStorage.setItem('nilin_active_house', String(result.joinedHouseId));
@@ -2245,6 +2249,8 @@
     appState.houses = [];
     appState.activeHouse = null;
     localStorage.removeItem('nilin_user_email');
+    localStorage.removeItem('nilin_session_token');
+    appState.sessionToken = '';
     localStorage.removeItem('nilin_active_house');
     localStorage.removeItem('nilin_active_pet');
     if (window.google && google.accounts && google.accounts.id) {
@@ -2310,7 +2316,6 @@
     if (!code) return;
     const res = await pushAction('join_house', {
       invite_code: code,
-      user_email: appState.userEmail,
       user_name: appState.currentUser ? appState.currentUser.name : ''
     });
     if (res && res.ok && res.house) {
@@ -3436,7 +3441,6 @@ ${petHealth.map(h => `- ${formatFullThaiDate(h.record_date)}: ${h.title}${h.weig
     if (!code) return;
     const res = await pushAction('join_house', {
       invite_code: code,
-      user_email: appState.userEmail,
       user_name: appState.currentUser ? appState.currentUser.name : ''
     });
     if (res && res.ok && res.house) {
