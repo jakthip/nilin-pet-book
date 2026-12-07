@@ -690,29 +690,31 @@
         <h1 class="text-xl font-bold text-[#331F12] mt-0.5">จัดการและตั้งค่า</h1>
       </header>
 
-      <!-- Home, account and active pet -->
-      <div class="ios-card overflow-hidden">
-        <button onclick="openModal('modal-house')" class="w-full p-4 flex items-center gap-3 text-left active:bg-white/40 transition-colors">
-          <span class="w-11 h-11 rounded-2xl bg-[#5C3B24] text-white flex items-center justify-center shrink-0 shadow-sm"><i data-lucide="home" class="w-5 h-5"></i></span>
-          <div class="flex-1 min-w-0">
-            <p class="text-[11px] text-[#8C7360]">บ้านที่กำลังใช้งาน</p>
-            <p id="more-house-name" class="text-sm font-bold text-[#331F12] truncate">บ้านนี้มีรัก</p>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
-        </button>
-        <div class="h-px bg-[#5C3B24]/8 mx-4"></div>
-        <div id="auth-profile-box" class="p-4"></div>
-        <div class="h-px bg-[#5C3B24]/8 mx-4"></div>
-        <button onclick="openModal('modal-switch-pet')" class="w-full p-4 flex items-center gap-3 text-left active:bg-white/40 transition-colors">
-          <span class="w-12 h-12 rounded-2xl bg-[#F4E9DC] flex items-center justify-center shrink-0 overflow-hidden">
-            <img id="more-pet-avatar" src="/Nilin%20Book.png" class="w-11 h-11 pet-cutout" />
-          </span>
-          <div class="min-w-0 flex-1">
-            <p class="text-[11px] text-[#8C7360]">สัตว์เลี้ยงที่กำลังดู</p>
-            <p id="pet-count-badge" class="text-sm font-bold text-[#331F12] truncate">0 ตัว</p>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
-        </button>
+      <!-- Account, home and active pet -->
+      <div class="space-y-3">
+        <div class="ios-card overflow-hidden">
+          <div id="auth-profile-box" class="p-4"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openModal('modal-house')" class="ios-card p-3.5 flex flex-col items-start text-left active:scale-[0.98] transition-transform min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24] text-white flex items-center justify-center shadow-sm"><i data-lucide="home" class="w-5 h-5"></i></span>
+            <p class="text-[10px] text-[#8C7360] mt-3">บ้านที่กำลังใช้งาน</p>
+            <div class="w-full flex items-center gap-1 mt-0.5">
+              <p id="more-house-name" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">บ้านนี้มีรัก</p>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+            </div>
+          </button>
+          <button onclick="openModal('modal-switch-pet')" class="ios-card p-3.5 flex flex-col items-start text-left active:scale-[0.98] transition-transform min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-[#F4E9DC] flex items-center justify-center overflow-hidden shadow-sm">
+              <img id="more-pet-avatar" src="/Nilin%20Book.png" class="w-9 h-9 pet-cutout" />
+            </span>
+            <p class="text-[10px] text-[#8C7360] mt-3">สัตว์เลี้ยงที่กำลังดู</p>
+            <div class="w-full flex items-center gap-1 mt-0.5">
+              <p id="pet-count-badge" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">0 ตัว</p>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+            </div>
+          </button>
+        </div>
       </div>
 
       <!-- Main shortcuts -->
