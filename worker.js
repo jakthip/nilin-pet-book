@@ -256,7 +256,12 @@ export default {
 
       if (request.method === "POST") {
         try {
-          const { action, payload } = await request.json();
+          const body = await request.json();
+          const action = typeof body.action === "string" ? body.action.trim() : "";
+          const payload = body.payload && typeof body.payload === "object" ? body.payload : {};
+          if (!action) {
+            return Response.json({ ok: false, error: "ไม่พบคำสั่งที่ต้องดำเนินการ" }, { status: 400 });
+          }
 
           if (action === "google_login") {
             let email = "";
@@ -500,12 +505,19 @@ export default {
               ).bind(payload.id, payload.today_date || new Date().toISOString().split("T")[0], Number(payload.new_weight)).run();
             }
           } else if (action === "delete_pet") {
-            await env.DB.prepare("DELETE FROM pets WHERE id = ?").bind(payload.id).run();
-            await env.DB.prepare("DELETE FROM daily_checkins WHERE pet_id = ?").bind(payload.id).run();
-            await env.DB.prepare("DELETE FROM care_logs WHERE pet_id = ?").bind(payload.id).run();
-            await env.DB.prepare("DELETE FROM health_records WHERE pet_id = ?").bind(payload.id).run();
-            await env.DB.prepare("DELETE FROM expenses WHERE pet_id = ?").bind(payload.id).run();
-            await env.DB.prepare("DELETE FROM pet_moments WHERE pet_id = ?").bind(payload.id).run();
+            if (!payload.id) {
+              return Response.json({ ok: false, error: "ไม่พบสัตว์เลี้ยงที่ต้องการลบ" }, { status: 400 });
+            }
+            await env.DB.batch([
+              env.DB.prepare("DELETE FROM daily_checkins WHERE pet_id = ?").bind(payload.id),
+              env.DB.prepare("DELETE FROM care_logs WHERE pet_id = ?").bind(payload.id),
+              env.DB.prepare("DELETE FROM health_records WHERE pet_id = ?").bind(payload.id),
+              env.DB.prepare("DELETE FROM expenses WHERE pet_id = ?").bind(payload.id),
+              env.DB.prepare("DELETE FROM pet_moments WHERE pet_id = ?").bind(payload.id),
+              env.DB.prepare("DELETE FROM pets WHERE id = ?").bind(payload.id)
+            ]);
+          } else {
+            return Response.json({ ok: false, error: "คำสั่งนี้ไม่รองรับ" }, { status: 400 });
           }
 
           return Response.json({ ok: true });
