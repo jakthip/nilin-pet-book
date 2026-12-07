@@ -1,7 +1,7 @@
 {
   "name": "nilin-pet-book",
   "main": "worker.js",
-  "compatibility_date": "2026-12-07",
+  "compatibility_date": "2025-01-01",
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
