@@ -1992,7 +1992,7 @@
     document.getElementById('care-form-name').value = selectedCareFormTask;
     document.getElementById('care-form-selected-preview').innerText = selectedCareFormTask;
     document.getElementById('care-form-today-label').innerText = `วันนี้ (${formatFullThaiDate(todayStr())})`;
-    renderAll();
+    closeModal('modal-daily-detail');
     openModal('modal-care');
   }
 
@@ -3114,23 +3114,7 @@
           <p class="text-xs text-[#8C7360]">ลองเปลี่ยนเดือนหรือตัวกรองดูนะ</p>
         </div>`;
 
-    document.getElementById('pet-list').innerHTML = appState.pets.map(p => `
-      <div class="p-3.5 rounded-2xl ${p.id === pet.id ? 'ios-card-selected' : 'ios-card'} flex items-center justify-between gap-2">
-        <div onclick="selectPet(${p.id})" class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
-          <img src="${p.avatar_url || '/Nilin%20Book.png'}" class="w-11 h-11 pet-cutout shrink-0" />
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <p class="font-bold text-sm text-[#331F12] truncate">${p.name}</p>
-              ${p.id === pet.id ? '<span class="text-[10px] bg-[#5C3B24] text-white px-2 py-0.5 rounded-full font-bold">ใช้งานอยู่</span>' : ''}
-            </div>
-            <p class="text-[11px] text-[#8C7360]">${p.species || 'แมว'} · เพศ${p.gender || 'เมีย'} · ${p.is_neutered ? 'ทำหมันแล้ว' : 'ยังไม่ทำหมัน'}</p>
-          </div>
-        </div>
-        <button onclick="closeModal('modal-pets'); openEditPetModal(${p.id})" class="ios-pill px-3 py-1.5 text-xs font-bold text-[#5C3B24] shrink-0">
-          แก้ไข
-        </button>
-      </div>
-    `).join('');
+    renderPetManagerList();
 
     document.getElementById('vet-summary-text').value =
 `สรุปสุขภาพสำหรับคุณหมอ (${formatFullThaiDate(todayStr())})
@@ -3367,8 +3351,48 @@ ${petHealth.map(h => `- ${formatFullThaiDate(h.record_date)}: ${h.title}${h.weig
     lucide.createIcons();
   }
 
+  function renderPetManagerList() {
+    const list = document.getElementById('pet-list');
+    if (!list) return;
+    const pets = Array.isArray(appState.pets) ? appState.pets : [];
+    const activeId = String(appState.activePetId ?? '');
+    if (!pets.length) {
+      list.innerHTML = '<div class="ios-card p-5 text-center text-xs text-[#8C7360]">ยังไม่พบสมาชิกสัตว์เลี้ยงในบ้าน กรุณาปิดหน้าต่างแล้วลองรีเฟรชข้อมูล</div>';
+      return;
+    }
+    list.innerHTML = pets.map(p => {
+      const pid = String(p.id ?? '');
+      const isActive = pid === activeId;
+      const avatar = p.avatar_url || '/Nilin%20Book.png';
+      const species = p.species || 'แมว';
+      const gender = p.gender || 'เมีย';
+      return `
+        <div class="p-3.5 rounded-2xl ${isActive ? 'ios-card-selected' : 'ios-card'} flex items-center justify-between gap-2">
+          <button type="button" data-pet-select="${pid}" class="flex items-center gap-3 flex-1 text-left min-w-0">
+            <img src="${avatar}" class="w-11 h-11 pet-cutout shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="font-bold text-sm text-[#331F12] truncate">${p.name || 'ไม่ระบุชื่อ'}</p>
+                ${isActive ? '<span class="text-[10px] bg-[#5C3B24] text-white px-2 py-0.5 rounded-full font-bold shrink-0">ใช้งานอยู่</span>' : ''}
+              </div>
+              <p class="text-[11px] text-[#8C7360]">${species} · เพศ${gender} · ${Number(p.is_neutered) ? 'ทำหมันแล้ว' : 'ยังไม่ทำหมัน'}</p>
+            </div>
+          </button>
+          <button type="button" data-pet-edit="${pid}" class="ios-pill px-3 py-1.5 text-xs font-bold text-[#5C3B24] shrink-0">แก้ไข</button>
+        </div>`;
+    }).join('');
+    list.querySelectorAll('[data-pet-select]').forEach(btn => btn.addEventListener('click', () => selectPet(btn.dataset.petSelect)));
+    list.querySelectorAll('[data-pet-edit]').forEach(btn => btn.addEventListener('click', () => {
+      closeModal('modal-pets');
+      openEditPetModal(btn.dataset.petEdit);
+    }));
+    lucide.createIcons();
+  }
+
   function openModal(id) {
     const el = document.getElementById(id);
+    if (!el) return;
+    if (id === 'modal-pets') renderPetManagerList();
     el.classList.remove('hidden');
     el.classList.add('flex');
     lucide.createIcons();
