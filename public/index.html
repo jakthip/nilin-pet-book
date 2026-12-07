@@ -248,27 +248,25 @@
   </div>
 
   <!-- ==================== GATE 1: GOOGLE LOGIN ==================== -->
-  <div id="auth-gate-screen" class="min-h-[100dvh] max-w-md mx-auto px-5 pt-[7vh] pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col justify-start items-center text-center overflow-x-hidden">
-    <div class="relative w-full max-w-[360px] overflow-hidden rounded-[2rem] border border-white/80 bg-white/70 backdrop-blur-xl shadow-[0_24px_70px_rgba(92,59,36,0.16)]">
-      <div class="absolute -top-20 -right-16 w-52 h-52 rounded-full bg-[#F0B45D]/25 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -left-20 w-56 h-56 rounded-full bg-[#C97A3D]/15 blur-3xl pointer-events-none"></div>
-      <div class="relative px-6 pt-7 pb-6">
-        <div class="w-28 h-28 mx-auto rounded-[2rem] bg-gradient-to-br from-[#FFF8EF] to-[#F4DFCA] border border-white flex items-center justify-center shadow-[0_12px_30px_rgba(92,59,36,0.12)] overflow-hidden">
-          <img src="/Nilin%20Book.png" class="w-24 h-24 object-contain pet-cutout" alt="สมุดของนิลิน" />
+  <div id="auth-gate-screen" class="min-h-[100dvh] w-full flex items-center justify-center px-5 py-[max(1.5rem,env(safe-area-inset-top))] text-center overflow-x-hidden">
+    <div class="relative w-full max-w-[420px] min-h-[calc(100dvh-3rem)] flex flex-col items-center justify-center overflow-hidden">
+      <div class="absolute top-[8%] right-[-5rem] w-64 h-64 rounded-full bg-[#F0B45D]/25 blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-[5%] left-[-6rem] w-72 h-72 rounded-full bg-[#C97A3D]/15 blur-3xl pointer-events-none"></div>
+      <div class="relative w-full flex-1 flex flex-col items-center justify-center px-4">
+        <div class="w-32 h-32 rounded-[2.25rem] bg-gradient-to-br from-[#FFF8EF] to-[#F4DFCA] border border-white flex items-center justify-center shadow-[0_18px_45px_rgba(92,59,36,0.14)] overflow-hidden">
+          <img src="/Nilin%20Book.png" class="w-28 h-28 object-contain pet-cutout" alt="สมุดของนิลิน" />
         </div>
-        <div class="mt-5">
-          <p class="text-[11px] font-bold tracking-[0.18em] text-[#C97A3D]">NILIN BOOK</p>
-          <h1 class="mt-1 text-[25px] leading-tight font-bold text-[#331F12]">สมุดของนิลิน</h1>
-          <p class="mt-2 text-[12px] text-[#8C7360]">ดูแลทุกวัน ให้ง่ายในที่เดียว</p>
-        </div>
-        <div id="gate-invite-banner" class="hidden mt-4 bg-[#5C3B24]/8 border border-[#805638]/20 rounded-2xl px-3 py-2.5 text-[11px] leading-relaxed text-[#5C3B24]">
+        <p class="mt-6 text-[11px] font-bold tracking-[0.2em] text-[#C97A3D]">NILIN BOOK</p>
+        <h1 class="mt-1 text-[28px] leading-tight font-bold text-[#331F12]">สมุดของนิลิน</h1>
+        <p class="mt-2 text-[13px] text-[#8C7360]">ดูแลทุกวัน ให้ง่ายในที่เดียว</p>
+        <div id="gate-invite-banner" class="hidden mt-5 w-full max-w-[340px] bg-white/55 border border-white/80 rounded-2xl px-3 py-2.5 text-[11px] leading-relaxed text-[#5C3B24] shadow-sm">
           คำเชิญเข้าร่วมบ้าน · <span id="gate-invite-code-label" class="font-bold"></span>
         </div>
-        <div id="gate-google-btn-slot" class="mt-6 flex justify-center min-h-[44px] overflow-hidden"></div>
-        <div class="mt-5 flex items-center justify-center gap-1.5 text-[10px] text-[#8C7360]">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#5C3B24]"></i>
-          <span>ข้อมูลส่วนตัวปลอดภัย</span>
-        </div>
+        <div id="gate-google-btn-slot" class="mt-7 w-full max-w-[340px] flex justify-center min-h-[44px] overflow-hidden"></div>
+      </div>
+      <div class="relative shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-center gap-1.5 text-[10px] text-[#8C7360]">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#5C3B24]"></i>
+        <span>ข้อมูลส่วนตัวปลอดภัย</span>
       </div>
     </div>
   </div>
