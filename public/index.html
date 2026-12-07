@@ -512,6 +512,17 @@
       </div>
     </section>
 
+
+      <!-- MONTHLY DASHBOARD (C) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="font-bold text-sm text-[#5C3B24]">สรุปเดือนนี้</h2>
+          <span id="monthly-dashboard-label" class="text-[11px] text-[#8C7360]"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2" id="monthly-dashboard-grid"></div>
+        <div id="monthly-health-insight" class="ios-card p-3.5 text-xs text-[#5C3B24]"></div>
+      </div>
+
     <!-- ==================== TAB 2: สุขภาพ ==================== -->
     <section id="tab-health" class="hidden space-y-4">
       <div class="pt-1 text-center">
@@ -736,6 +747,34 @@
               <p class="text-xs text-[#8C7360] mt-0.5 leading-relaxed">รูปโปรไฟล์ สายพันธุ์ เลขไมโครชิป</p>
             </div>
           </button>
+        </div>
+      </div>
+
+
+      <!-- TIMELINE (B) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="font-bold text-sm text-[#5C3B24]">ไทม์ไลน์ชีวิต</h2>
+          <select id="timeline-filter" onchange="renderTimeline()" class="text-[11px] bg-white/70 rounded-full px-3 py-1.5 outline-none">
+            <option value="all">ทั้งหมด</option><option value="health">สุขภาพ</option><option value="care">การดูแล</option><option value="expense">ค่าใช้จ่าย</option><option value="moment">โมเมนต์</option>
+          </select>
+        </div>
+        <div id="life-timeline" class="ios-card p-4 space-y-3"></div>
+      </div>
+
+      <!-- NOTIFICATIONS (D) -->
+      <div class="space-y-2">
+        <h2 class="font-bold text-sm text-[#5C3B24] px-1">การแจ้งเตือนสุขภาพ</h2>
+        <div class="ios-card p-4 space-y-3">
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-[#C97A3D]/15 flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5 text-[#C97A3D]"></i></span>
+            <div class="flex-1"><p class="font-bold text-sm text-[#331F12]">วัคซีน ยา เห็บหมัด และถ่ายพยาธิ</p><p id="notification-status" class="text-xs text-[#8C7360] mt-0.5">ยังไม่ได้เปิดการแจ้งเตือน</p></div>
+          </div>
+          <label class="flex items-center justify-between text-xs font-semibold"><span>เปิดแจ้งเตือน</span><input id="notify-enabled" type="checkbox" onchange="toggleHealthNotifications(this.checked)" class="w-5 h-5 accent-[#5C3B24]"></label>
+          <label class="flex items-center justify-between text-xs font-semibold"><span>แจ้งล่วงหน้า</span><select id="notify-days" onchange="saveNotificationPrefs()" class="bg-white/75 rounded-xl px-3 py-2 outline-none"><option value="1">1 วัน</option><option value="3">3 วัน</option><option value="7">7 วัน</option><option value="14">14 วัน</option></select></label>
+          <div id="upcoming-reminders" class="space-y-2"></div>
+          <button onclick="testHealthNotification()" class="w-full ios-pill py-2.5 text-xs font-bold text-[#5C3B24]">ทดสอบการแจ้งเตือน</button>
+          <p class="text-[10px] text-[#8C7360] leading-relaxed">การแจ้งเตือนบนอุปกรณ์จะทำงานเมื่อเบราว์เซอร์หรือ PWA อนุญาต การเตือนเบื้องหลังแบบปิดแอปสนิทต้องต่อ Web Push เพิ่มภายหลัง</p>
         </div>
       </div>
 
@@ -2347,6 +2386,146 @@
     return count;
   }
 
+
+  function safeText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function activePetRows(rows) {
+    return (rows || []).filter(r => Number(r.pet_id) === Number(appState.activePetId));
+  }
+
+  function monthKey(dateValue) {
+    return String(dateValue || '').slice(0, 7);
+  }
+
+  function renderMonthlyDashboard() {
+    const grid = document.getElementById('monthly-dashboard-grid');
+    if (!grid || !appState.activePetId) return;
+    const now = new Date();
+    const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const label = document.getElementById('monthly-dashboard-label');
+    if (label) label.innerText = now.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+    const checkins = activePetRows(appState.checkins).filter(x => monthKey(x.checkin_date) === key);
+    const expenses = activePetRows(appState.expenses).filter(x => monthKey(x.expense_date) === key);
+    const health = activePetRows(appState.healthRecords).filter(x => monthKey(x.record_date) === key);
+    const care = activePetRows(appState.careLogs).filter(x => monthKey(x.log_date) === key);
+    const total = expenses.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+    const cards = [
+      ['calendar-check', `${new Set(checkins.map(x => x.checkin_date)).size} วัน`, 'เช็กอิน'],
+      ['wallet-cards', `${total.toLocaleString('th-TH')} บาท`, 'ค่าใช้จ่าย'],
+      ['heart-pulse', `${health.length} รายการ`, 'สุขภาพ'],
+      ['list-checks', `${care.length} ครั้ง`, 'การดูแล']
+    ];
+    grid.innerHTML = cards.map(([icon,value,title]) => `<div class="ios-card p-3.5"><i data-lucide="${icon}" class="w-4 h-4 text-[#C97A3D] mb-2"></i><p class="font-bold text-base text-[#331F12]">${value}</p><p class="text-[11px] text-[#8C7360]">${title}</p></div>`).join('');
+    const weights = activePetRows(appState.healthRecords).filter(x => x.weight_kg && String(x.record_date || '').slice(0,7) === key).sort((a,b) => String(a.record_date).localeCompare(String(b.record_date)));
+    const insight = document.getElementById('monthly-health-insight');
+    if (weights.length >= 2) {
+      const diff = Number(weights.at(-1).weight_kg) - Number(weights[0].weight_kg);
+      insight.innerHTML = `<b>แนวโน้มน้ำหนัก:</b> ${diff > 0 ? 'เพิ่ม' : diff < 0 ? 'ลด' : 'คงที่'} ${Math.abs(diff).toFixed(2)} กก. จากต้นเดือน`;
+    } else {
+      insight.innerHTML = `<b>คำแนะนำ:</b> บันทึกน้ำหนักอย่างน้อย 2 ครั้งต่อเดือน เพื่อดูแนวโน้มสุขภาพได้ชัดขึ้น`;
+    }
+  }
+
+  function renderTimeline() {
+    const box = document.getElementById('life-timeline');
+    if (!box || !appState.activePetId) return;
+    const filter = (document.getElementById('timeline-filter') || {}).value || 'all';
+    const rows = [];
+    activePetRows(appState.checkins).forEach(x => rows.push({type:'health',date:x.checkin_date,icon:'activity',title:'เช็กอินสุขภาพ',detail:`อาหาร ${x.food_level || '-'} · น้ำ ${x.water_level || '-'} · อึ ${x.poop_status || '-'} · ฉี่ ${x.pee_status || '-'}`}));
+    activePetRows(appState.careLogs).filter(x => x.category !== 'สุขภาพ & สัญญาณชีพ').forEach(x => rows.push({type:'care',date:x.log_date,icon:'check-circle-2',title:x.task_name || 'บันทึกการดูแล',detail:x.category || 'การดูแล'}));
+    activePetRows(appState.healthRecords).forEach(x => rows.push({type:'health',date:x.record_date,icon:'heart-pulse',title:x.title || 'บันทึกสุขภาพ',detail:[x.clinic_name,x.medicine_brand,x.weight_kg ? `${x.weight_kg} กก.` : ''].filter(Boolean).join(' · ')}));
+    activePetRows(appState.expenses).forEach(x => rows.push({type:'expense',date:x.expense_date,icon:'receipt',title:x.title || x.category || 'ค่าใช้จ่าย',detail:`${Number(x.amount || 0).toLocaleString('th-TH')} บาท${x.note ? ' · '+x.note : ''}`}));
+    activePetRows(appState.moments).forEach(x => rows.push({type:'moment',date:x.moment_date,icon:'camera',title:'โมเมนต์',detail:x.caption || ''}));
+    const list = rows.filter(x => filter === 'all' || x.type === filter).sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,40);
+    box.innerHTML = list.length ? list.map((x,idx) => `<div class="flex gap-3 ${idx ? 'pt-3 border-t border-[#5C3B24]/10' : ''}"><span class="w-8 h-8 rounded-xl bg-[#C97A3D]/15 flex items-center justify-center shrink-0"><i data-lucide="${x.icon}" class="w-4 h-4 text-[#C97A3D]"></i></span><div class="min-w-0 flex-1"><div class="flex justify-between gap-2"><p class="font-bold text-xs text-[#331F12] truncate">${safeText(x.title)}</p><span class="text-[10px] text-[#8C7360] shrink-0">${safeText(formatFullThaiDate(x.date))}</span></div><p class="text-[11px] text-[#8C7360] mt-0.5 line-clamp-2">${safeText(x.detail || 'ไม่มีรายละเอียด')}</p></div></div>`).join('') : '<p class="text-xs text-center text-[#8C7360] py-5">ยังไม่มีข้อมูลในไทม์ไลน์</p>';
+    lucide.createIcons();
+  }
+
+  function notificationPrefs() {
+    try { return JSON.parse(localStorage.getItem('nilin_notification_prefs') || '{}'); } catch (_) { return {}; }
+  }
+
+  function saveNotificationPrefs() {
+    const current = notificationPrefs();
+    current.enabled = !!document.getElementById('notify-enabled')?.checked;
+    current.days = Number(document.getElementById('notify-days')?.value || 3);
+    localStorage.setItem('nilin_notification_prefs', JSON.stringify(current));
+    renderHealthReminders();
+  }
+
+  async function toggleHealthNotifications(enabled) {
+    if (enabled && (!('Notification' in window))) {
+      document.getElementById('notify-enabled').checked = false;
+      showToast('อุปกรณ์นี้ไม่รองรับการแจ้งเตือน');
+      return;
+    }
+    if (enabled && Notification.permission !== 'granted') {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        document.getElementById('notify-enabled').checked = false;
+        showToast('ยังไม่ได้อนุญาตการแจ้งเตือน');
+      }
+    }
+    saveNotificationPrefs();
+    checkDueNotifications();
+  }
+
+  function dueHealthRecords() {
+    const prefs = notificationPrefs();
+    const days = Number(prefs.days || 3);
+    const today = new Date(`${todayStr()}T00:00:00`);
+    return activePetRows(appState.healthRecords).filter(x => x.next_due_date).map(x => {
+      const due = new Date(`${x.next_due_date}T00:00:00`);
+      return {...x, daysLeft: Math.ceil((due - today) / 86400000)};
+    }).filter(x => x.daysLeft >= -30 && x.daysLeft <= days).sort((a,b) => a.daysLeft - b.daysLeft);
+  }
+
+  function renderHealthReminders() {
+    const prefs = notificationPrefs();
+    const enabled = !!prefs.enabled;
+    const toggle = document.getElementById('notify-enabled');
+    const days = document.getElementById('notify-days');
+    if (toggle) toggle.checked = enabled;
+    if (days) days.value = String(prefs.days || 3);
+    const status = document.getElementById('notification-status');
+    if (status) status.innerText = enabled ? `เปิดแล้ว · แจ้งล่วงหน้า ${prefs.days || 3} วัน` : 'ยังไม่ได้เปิดการแจ้งเตือน';
+    const box = document.getElementById('upcoming-reminders');
+    if (!box) return;
+    const rows = dueHealthRecords();
+    box.innerHTML = rows.length ? rows.slice(0,5).map(x => `<div class="rounded-2xl bg-white/60 p-3 flex justify-between gap-2"><div><p class="text-xs font-bold">${safeText(x.title || 'นัดสุขภาพ')}</p><p class="text-[10px] text-[#8C7360]">${safeText(formatFullThaiDate(x.next_due_date))}</p></div><span class="text-[10px] font-bold ${x.daysLeft < 0 ? 'text-[#D9534F]' : 'text-[#C97A3D]'}">${x.daysLeft < 0 ? `เกิน ${Math.abs(x.daysLeft)} วัน` : x.daysLeft === 0 ? 'วันนี้' : `อีก ${x.daysLeft} วัน`}</span></div>`).join('') : '<p class="text-[11px] text-[#8C7360] text-center py-2">ไม่มีรายการใกล้ถึงกำหนด</p>';
+  }
+
+  function sendLocalNotification(title, body) {
+    if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, icon: activePet()?.avatar_url || '/Nilin%20Book.png' }); } catch (_) { showToast(body); } }
+  }
+
+  function testHealthNotification() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') { showToast('กรุณาเปิดและอนุญาตการแจ้งเตือนก่อน'); return; }
+    sendLocalNotification('สมุดของนิลิน', `ทดสอบแจ้งเตือนของ${activePet()?.name || 'น้อง'}สำเร็จ`);
+  }
+
+  function checkDueNotifications() {
+    const prefs = notificationPrefs();
+    if (!prefs.enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const today = todayStr();
+    dueHealthRecords().slice(0,3).forEach(x => {
+      const key = `nilin_notified_${appState.activePetId}_${x.id}_${today}`;
+      if (localStorage.getItem(key)) return;
+      const when = x.daysLeft < 0 ? `เกินกำหนด ${Math.abs(x.daysLeft)} วัน` : x.daysLeft === 0 ? 'ถึงกำหนดวันนี้' : `ถึงกำหนดในอีก ${x.daysLeft} วัน`;
+      sendLocalNotification(x.title || 'แจ้งเตือนสุขภาพ', `${activePet()?.name || 'น้อง'}: ${when}`);
+      localStorage.setItem(key, '1');
+    });
+  }
+
+  function renderABCDModules() {
+    renderMonthlyDashboard();
+    renderTimeline();
+    renderHealthReminders();
+    setTimeout(checkDueNotifications, 500);
+  }
+
   function renderAll() {
     const authGate = document.getElementById('auth-gate-screen');
     const onboardGate = document.getElementById('onboarding-gate-screen');
@@ -2377,6 +2556,7 @@
     mainShell.classList.remove('hidden');
 
     const pet = activePet();
+    setTimeout(renderABCDModules, 0);
     const house = appState.activeHouse;
     const user = appState.currentUser;
     const avatarSrc = pet.avatar_url || '/Nilin%20Book.png';
