@@ -248,24 +248,27 @@
   </div>
 
   <!-- ==================== GATE 1: GOOGLE LOGIN ==================== -->
-  <div id="auth-gate-screen" class="min-h-screen max-w-md mx-auto px-5 pt-[10vh] pb-8 flex flex-col justify-start items-center text-center">
-    <div class="ios-card w-full p-7 space-y-6">
-      <div class="w-24 h-24 rounded-3xl bg-[#5C3B24]/10 border border-white/80 mx-auto flex items-center justify-center overflow-hidden shadow-inner">
-        <img src="/Nilin%20Book.png" class="w-20 h-20 object-contain pet-cutout" />
-      </div>
-      <div class="space-y-1.5">
-        <h1 class="text-2xl font-bold text-[#331F12]">สมุดบันทึกสัตว์เลี้ยง</h1>
-        <p class="text-xs text-[#8C7360] leading-relaxed">
-          เข้าสู่ระบบด้วยบัญชี Google เพื่อสร้างสมุดดูแลสัตว์เลี้ยงของคุณ หรือเข้าร่วมบ้านด้วยลิงก์เชิญ
-        </p>
-      </div>
-      <div id="gate-invite-banner" class="hidden bg-[#5C3B24]/10 border border-[#805638]/30 rounded-2xl p-3 text-xs text-[#5C3B24] font-medium">
-        คุณได้รับเชิญเข้าร่วมบ้าน (รหัส: <span id="gate-invite-code-label" class="font-bold"></span>) กรุณาล็อกอินด้วย Google เพื่อเข้าร่วมทันที
-      </div>
-      <div id="gate-google-btn-slot" class="flex justify-center min-h-[44px]"></div>
-      <div class="pt-2 border-t border-[#5C3B24]/10 flex items-center justify-center gap-4 text-[11px] text-[#8C7360]">
-        <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#5C3B24]"></i>แยกข้อมูลส่วนตัวชัดเจน</span>
-        <span class="flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-[#C97A3D]"></i>แชร์บ้านด้วยลิงก์เชิญ</span>
+  <div id="auth-gate-screen" class="min-h-[100dvh] max-w-md mx-auto px-5 pt-[7vh] pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col justify-start items-center text-center overflow-x-hidden">
+    <div class="relative w-full max-w-[360px] overflow-hidden rounded-[2rem] border border-white/80 bg-white/70 backdrop-blur-xl shadow-[0_24px_70px_rgba(92,59,36,0.16)]">
+      <div class="absolute -top-20 -right-16 w-52 h-52 rounded-full bg-[#F0B45D]/25 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-20 w-56 h-56 rounded-full bg-[#C97A3D]/15 blur-3xl pointer-events-none"></div>
+      <div class="relative px-6 pt-7 pb-6">
+        <div class="w-28 h-28 mx-auto rounded-[2rem] bg-gradient-to-br from-[#FFF8EF] to-[#F4DFCA] border border-white flex items-center justify-center shadow-[0_12px_30px_rgba(92,59,36,0.12)] overflow-hidden">
+          <img src="/Nilin%20Book.png" class="w-24 h-24 object-contain pet-cutout" alt="สมุดของนิลิน" />
+        </div>
+        <div class="mt-5">
+          <p class="text-[11px] font-bold tracking-[0.18em] text-[#C97A3D]">NILIN BOOK</p>
+          <h1 class="mt-1 text-[25px] leading-tight font-bold text-[#331F12]">สมุดของนิลิน</h1>
+          <p class="mt-2 text-[12px] text-[#8C7360]">ดูแลทุกวัน ให้ง่ายในที่เดียว</p>
+        </div>
+        <div id="gate-invite-banner" class="hidden mt-4 bg-[#5C3B24]/8 border border-[#805638]/20 rounded-2xl px-3 py-2.5 text-[11px] leading-relaxed text-[#5C3B24]">
+          คำเชิญเข้าร่วมบ้าน · <span id="gate-invite-code-label" class="font-bold"></span>
+        </div>
+        <div id="gate-google-btn-slot" class="mt-6 flex justify-center min-h-[44px] overflow-hidden"></div>
+        <div class="mt-5 flex items-center justify-center gap-1.5 text-[10px] text-[#8C7360]">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#5C3B24]"></i>
+          <span>ข้อมูลส่วนตัวปลอดภัย</span>
+        </div>
       </div>
     </div>
   </div>
@@ -296,7 +299,7 @@
 
       <div class="space-y-2.5">
         <input id="onboard-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น นิลิน, เต้าหู้..." class="w-full bg-white/75 border border-white rounded-2xl px-4 py-3 outline-none" />
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
           <select id="onboard-pet-species" class="bg-white/75 border border-white rounded-2xl px-3 py-2.5 outline-none">
             <option value="แมว">แมว</option>
             <option value="สุนัข">สุนัข</option>
@@ -1196,7 +1199,7 @@
       <div class="space-y-1.5">
         <p class="text-xs font-bold text-[#5C3B24] px-1">เลือกประเภทบันทึก</p>
         <input id="h-type" type="hidden" value="weight" />
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
           <button type="button" onclick="selectHealthType('weight')" data-htype="weight" class="h-type-card bg-[#5C3B24] text-white rounded-2xl p-2.5 flex flex-col items-center gap-1">
             <i data-lucide="scale" class="w-4 h-4"></i>
             <span class="text-[11px] font-bold">ชั่งน้ำหนัก</span>
@@ -1533,7 +1536,7 @@
           <label class="text-[11px] font-medium text-[#8C7360] block mb-1">วันที่จ่าย</label>
           <input id="ex-date" type="date" class="bg-white/80 border border-white rounded-2xl px-3.5 py-2 text-[#331F12] outline-none" />
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
           <input id="ex-title" type="text" placeholder="ชื่อรายการ" class="col-span-2 w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
           <input id="ex-amount" type="number" placeholder="บาท" class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
         </div>
@@ -1583,7 +1586,7 @@
       <div class="ios-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-[#5C3B24]">เพิ่มสมาชิกใหม่ในบ้าน</p>
         <input id="new-pet-name" type="text" placeholder="ชื่อสัตว์เลี้ยง เช่น เต้าหู้, ทามะ..." class="w-full bg-white/80 border border-white rounded-2xl px-3.5 py-2.5 outline-none" />
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
           <select id="new-pet-species" class="bg-white/80 border border-white rounded-2xl px-2.5 py-2 outline-none">
             <option value="แมว">แมว</option>
             <option value="สุนัข">สุนัข</option>
@@ -1801,12 +1804,12 @@
 
       if (singleButton) {
         btnWrap.className = 'grid grid-cols-1 pt-1';
-        btnWrap.innerHTML = `<button id="dlg-ok" class="btn-cta py-2.5 text-xs">${confirmText}</button>`;
+        btnWrap.innerHTML = `<button data-dialog-ok="1" class="btn-cta py-2.5 text-xs">${confirmText}</button>`;
       } else {
         btnWrap.className = 'grid grid-cols-2 gap-2.5 pt-1';
         btnWrap.innerHTML = `
-          <button id="dlg-cancel" class="ios-pill py-2.5 text-xs font-bold text-[#5C3B24]">${cancelText}</button>
-          <button id="dlg-ok" class="${danger ? 'bg-[#D9534F] text-white rounded-full font-bold shadow-xs' : 'btn-cta'} py-2.5 text-xs">${confirmText}</button>
+          <button data-dialog-cancel="1" class="ios-pill py-2.5 text-xs font-bold text-[#5C3B24]">${cancelText}</button>
+          <button data-dialog-ok="1" class="${danger ? 'bg-[#D9534F] text-white rounded-full font-bold shadow-xs' : 'btn-cta'} py-2.5 text-xs">${confirmText}</button>
         `;
       }
 
@@ -1820,9 +1823,10 @@
         resolve(val);
       };
 
-      const cancelBtn = document.getElementById('dlg-cancel');
+      const cancelBtn = btnWrap.querySelector('[data-dialog-cancel]');
       if (cancelBtn) cancelBtn.onclick = () => close(false);
-      document.getElementById('dlg-ok').onclick = () => close(true);
+      const okBtn = btnWrap.querySelector('[data-dialog-ok]');
+      if (okBtn) okBtn.onclick = () => close(true);
     });
   }
 
