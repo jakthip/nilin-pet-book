@@ -98,6 +98,13 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE pets ADD COLUMN allergies TEXT DEFAULT ''").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE pets ADD COLUMN avatar_url TEXT DEFAULT ''").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE expenses ADD COLUMN note TEXT").run(); } catch (e) {}
+    try {
+      await db.prepare(`DELETE FROM daily_checkins
+        WHERE id NOT IN (
+          SELECT MAX(id) FROM daily_checkins GROUP BY pet_id, checkin_date
+        )`).run();
+      await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_daily_checkins_pet_date ON daily_checkins (pet_id, checkin_date)").run();
+    } catch (e) {}
 
   const houseCount = await db.prepare("SELECT COUNT(*) as cnt FROM houses").first();
   if (!houseCount || houseCount.cnt === 0) {
@@ -347,18 +354,60 @@ export default {
           } else if (action === "remove_member") {
             await env.DB.prepare("DELETE FROM house_members WHERE id = ? AND role != 'owner'")
               .bind(payload.member_id).run();
+          } else if (action === "save_daily_checkin") {
+            if (!payload.pet_id || !payload.checkin_date) {
+              return Response.json({ ok: false, error: "ข้อมูลเช็กอินไม่ครบ" }, { status: 400 });
+            }
+            await env.DB.batch([
+              env.DB.prepare(`INSERT INTO daily_checkins
+                (pet_id, checkin_date, food_level, water_level, poop_status, pee_status, note)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(pet_id, checkin_date) DO UPDATE SET
+                  food_level = excluded.food_level,
+                  water_level = excluded.water_level,
+                  poop_status = excluded.poop_status,
+                  pee_status = excluded.pee_status,
+                  note = excluded.note`)
+                .bind(
+                  payload.pet_id,
+                  payload.checkin_date,
+                  payload.food_level,
+                  payload.water_level,
+                  payload.poop_status,
+                  payload.pee_status || "ปกติ",
+                  payload.note || ""
+                ),
+              env.DB.prepare("DELETE FROM care_logs WHERE pet_id = ? AND log_date = ? AND category = 'สุขภาพ & สัญญาณชีพ'")
+                .bind(payload.pet_id, payload.checkin_date),
+              env.DB.prepare("INSERT INTO care_logs (pet_id, category, task_name, log_date, detail) VALUES (?, 'สุขภาพ & สัญญาณชีพ', ?, ?, '')")
+                .bind(payload.pet_id, payload.summary_label || "เช็กสุขภาพประจำวัน", payload.checkin_date)
+            ]);
           } else if (action === "add_checkin") {
-            await env.DB.prepare(
-              "INSERT INTO daily_checkins (pet_id, checkin_date, food_level, water_level, poop_status, pee_status, note) VALUES (?, ?, ?, ?, ?, ?, ?)"
-            ).bind(
-              payload.pet_id,
-              payload.checkin_date,
-              payload.food_level,
-              payload.water_level,
-              payload.poop_status,
-              payload.pee_status || "ปกติ",
-              payload.note || ""
-            ).run();
+            await env.DB.prepare(`INSERT INTO daily_checkins
+              (pet_id, checkin_date, food_level, water_level, poop_status, pee_status, note)
+              VALUES (?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(pet_id, checkin_date) DO UPDATE SET
+                food_level = excluded.food_level,
+                water_level = excluded.water_level,
+                poop_status = excluded.poop_status,
+                pee_status = excluded.pee_status,
+                note = excluded.note`)
+              .bind(
+                payload.pet_id,
+                payload.checkin_date,
+                payload.food_level,
+                payload.water_level,
+                payload.poop_status,
+                payload.pee_status || "ปกติ",
+                payload.note || ""
+              ).run();
+          } else if (action === "delete_checkin") {
+            await env.DB.batch([
+              env.DB.prepare("DELETE FROM daily_checkins WHERE pet_id = ? AND checkin_date = ?")
+                .bind(payload.pet_id, payload.checkin_date),
+              env.DB.prepare("DELETE FROM care_logs WHERE pet_id = ? AND log_date = ? AND category = 'สุขภาพ & สัญญาณชีพ'")
+                .bind(payload.pet_id, payload.checkin_date)
+            ]);
           } else if (action === "add_care") {
             await env.DB.prepare(
               "INSERT INTO care_logs (pet_id, category, task_name, log_date, detail) VALUES (?, ?, ?, ?, ?)"
