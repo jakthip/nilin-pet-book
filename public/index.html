@@ -2193,8 +2193,14 @@
       return result;
     } catch (e) {
       renderAll();
-      return { ok: false };
-    }
+      await showConfirmDialog({
+          title: 'เชื่อมต่อไม่สำเร็จ',
+          message: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
+          confirmText: 'ตกลง',
+          singleButton: true
+        });
+        return { ok: false, error: e && e.message ? e.message : 'network_error' };
+      }
   }
 
   async function handleGoogleCredentialResponse(response) {
@@ -3185,42 +3191,41 @@ ${petHealth.map(h => `- ${formatFullThaiDate(h.record_date)}: ${h.title}${h.weig
   }
 
   async function submitCheckin() {
-    const foodVal = Number(document.getElementById('food-slider').value);
-    const waterVal = Number(document.getElementById('water-slider').value);
-    const poopVal = document.querySelector('input[name="poop"]:checked').value;
-    const peeVal = document.querySelector('input[name="pee"]:checked').value;
-    const noteVal = document.getElementById('checkin-note').value.trim();
-    const foodLabel = document.getElementById('food-label').innerText;
-    const waterLabel = document.getElementById('water-label').innerText;
-
-    closeModal('modal-checkin');
-
-    await fetch('/api/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'add_checkin',
-        payload: {
-          pet_id: appState.activePetId,
-          checkin_date: todayStr(),
-          food_level: foodVal,
-          water_level: waterVal,
-          poop_status: poopVal,
-          note: noteVal
-        }
-      })
-    });
-
-    const summaryLabel = `เช็กสุขภาพประจำวัน (กิน: ${foodLabel}, น้ำ: ${waterLabel}, อึ: ${poopVal}, ฉี่: ${peeVal}${noteVal ? ' · ' + noteVal : ''})`;
-    await pushAction('add_care', {
-      pet_id: appState.activePetId,
-      category: 'สุขภาพ & สัญญาณชีพ',
-      task_name: summaryLabel,
-      log_date: todayStr()
-    });
-    showToast('เช็กอินสุขภาพวันนี้เรียบร้อยแล้ว');
-  }
-
+      const foodVal = Number(document.getElementById('food-slider').value);
+      const waterVal = Number(document.getElementById('water-slider').value);
+      const poopSelected = document.querySelector('input[name="poop"]:checked');
+      const peeSelected = document.querySelector('input[name="pee"]:checked');
+      if (!poopSelected || !peeSelected) {
+        await showConfirmDialog({
+          title: 'ข้อมูลยังไม่ครบ',
+          message: 'กรุณาเลือกสถานะการอึและการฉี่ก่อนบันทึก',
+          confirmText: 'ตกลง',
+          singleButton: true
+        });
+        return;
+      }
+      const poopVal = poopSelected.value;
+      const peeVal = peeSelected.value;
+      const noteVal = document.getElementById('checkin-note').value.trim();
+      const foodLabel = document.getElementById('food-label').innerText;
+      const waterLabel = document.getElementById('water-label').innerText;
+      const summaryLabel = `เช็กสุขภาพประจำวัน (กิน: ${foodLabel}, น้ำ: ${waterLabel}, อึ: ${poopVal}, ฉี่: ${peeVal}${noteVal ? ' · ' + noteVal : ''})`;
+      const result = await pushAction('save_daily_checkin', {
+        pet_id: appState.activePetId,
+        checkin_date: todayStr(),
+        food_level: foodVal,
+        water_level: waterVal,
+        poop_status: poopVal,
+        pee_status: peeVal,
+        note: noteVal,
+        summary_label: summaryLabel
+      });
+      if (result && result.ok) {
+        closeModal('modal-checkin');
+        document.getElementById('checkin-note').value = '';
+        showToast('เช็กอินสุขภาพวันนี้เรียบร้อยแล้ว');
+      }
+    }
   async function resetTodayCheckin() {
     const ok = await showConfirmDialog({
       title: 'ยกเลิกเช็กอินวันนี้',
