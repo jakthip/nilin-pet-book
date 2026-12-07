@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="สมุดของนิลิน" />
+  <meta name="apple-mobile-web-app-title" content="สมุดของนิลิน" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>สมุดสัตว์เลี้ยง | Pet Care Book</title>
+  <title>สมุดของนิลิน</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/Nilin%20Book.png" />
   <link rel="shortcut icon" type="image/png" href="/Nilin%20Book.png" />
@@ -248,10 +250,10 @@
   </div>
 
   <!-- ==================== GATE 1: GOOGLE LOGIN ==================== -->
-  <div id="auth-gate-screen" class="min-h-[100dvh] w-full flex items-center justify-center px-5 py-[max(1.5rem,env(safe-area-inset-top))] text-center overflow-x-hidden">
-    <div class="relative w-full max-w-[420px] min-h-[calc(100dvh-3rem)] flex flex-col items-center justify-center overflow-hidden">
-      <div class="absolute top-[8%] right-[-5rem] w-64 h-64 rounded-full bg-[#F0B45D]/25 blur-3xl pointer-events-none"></div>
-      <div class="absolute bottom-[5%] left-[-6rem] w-72 h-72 rounded-full bg-[#C97A3D]/15 blur-3xl pointer-events-none"></div>
+  <div id="auth-gate-screen" class="fixed inset-0 z-[200] w-screen h-[100dvh] flex items-center justify-center px-5 py-[max(1.5rem,env(safe-area-inset-top))] text-center overflow-hidden bg-[#F3EAE0]" style="background-image: radial-gradient(circle at 8% 8%, rgba(201,122,61,.20), transparent 36%), radial-gradient(circle at 92% 14%, rgba(128,86,56,.16), transparent 38%), radial-gradient(circle at 50% 55%, rgba(255,255,255,.92), transparent 48%), radial-gradient(circle at 88% 90%, rgba(184,134,92,.18), transparent 36%); background-repeat:no-repeat; background-size:cover;">
+    <div class="relative w-full max-w-[420px] h-full flex flex-col items-center justify-center">
+      <div class="fixed top-[8%] right-[-5rem] w-64 h-64 rounded-full bg-[#F0B45D]/20 blur-3xl pointer-events-none"></div>
+      <div class="fixed bottom-[5%] left-[-6rem] w-72 h-72 rounded-full bg-[#C97A3D]/15 blur-3xl pointer-events-none"></div>
       <div class="relative w-full flex-1 flex flex-col items-center justify-center px-4">
         <div class="w-32 h-32 rounded-[2.25rem] bg-gradient-to-br from-[#FFF8EF] to-[#F4DFCA] border border-white flex items-center justify-center shadow-[0_18px_45px_rgba(92,59,36,0.14)] overflow-hidden">
           <img src="/Nilin%20Book.png" class="w-28 h-28 object-contain pet-cutout" alt="สมุดของนิลิน" />
