@@ -681,120 +681,95 @@
     </section>
 
     <!-- ==================== TAB 4: เพิ่มเติม ==================== -->
-    <section id="tab-more" class="hidden space-y-4">
-      <div class="pt-1 text-center">
-        <h1 class="text-lg font-bold text-[#331F12]">เพิ่มเติม</h1>
+    <section id="tab-more" class="hidden space-y-5">
+      <header class="pt-1 px-1">
+        <p class="text-[11px] font-semibold tracking-wide text-[#C97A3D]">สมุดของนิลิน</p>
+        <h1 class="text-xl font-bold text-[#331F12] mt-0.5">จัดการและตั้งค่า</h1>
+      </header>
+
+      <!-- Account and active pet -->
+      <div class="ios-card overflow-hidden">
+        <div id="auth-profile-box" class="p-4"></div>
+        <div class="h-px bg-[#5C3B24]/8 mx-4"></div>
+        <button onclick="openModal('modal-switch-pet')" class="w-full p-4 flex items-center gap-3 text-left active:bg-white/40 transition-colors">
+          <span class="w-12 h-12 rounded-2xl bg-[#F4E9DC] flex items-center justify-center shrink-0 overflow-hidden">
+            <img id="more-pet-avatar" src="/Nilin%20Book.png" class="w-11 h-11 pet-cutout" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] text-[#8C7360]">กำลังดูข้อมูล</p>
+            <p id="pet-count-badge" class="text-sm font-bold text-[#331F12] truncate">0 ตัว</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A]"></i>
+        </button>
       </div>
 
-      <div class="ios-card p-4 space-y-3.5">
-        <div id="auth-profile-box" class="flex items-center justify-between gap-3"></div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="openModal('modal-house')" class="bg-white/60 border border-white/80 rounded-2xl p-3 flex items-center gap-2.5 text-left shadow-2xs">
-            <span class="w-8 h-8 rounded-full bg-[#5C3B24] text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <i data-lucide="home" class="w-4 h-4"></i>
-            </span>
-            <div class="min-w-0">
-              <p class="text-[10px] text-[#8C7360]">บ้าน</p>
-              <p id="more-house-name" class="text-xs font-bold text-[#331F12] truncate">บ้านนี้มีรัก</p>
-            </div>
-          </button>
-          <button onclick="openModal('modal-switch-pet')" class="bg-white/60 border border-white/80 rounded-2xl p-3 flex items-center gap-2.5 text-left shadow-2xs">
-            <img id="more-pet-avatar" src="/Nilin%20Book.png" class="w-8 h-8 pet-cutout shrink-0" />
-            <div>
-              <p class="text-[10px] text-[#8C7360]">น้อง ๆ</p>
-              <p id="pet-count-badge" class="text-xs font-bold text-[#331F12]">0 ตัว</p>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <h2 class="font-bold text-sm text-[#5C3B24] px-1">เครื่องมือ</h2>
+      <!-- Main shortcuts -->
+      <div class="space-y-2.5">
+        <p class="px-1 text-[11px] font-bold tracking-wide text-[#8C7360]">ทางลัด</p>
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openModal('modal-vet-summary')" class="ios-card p-4 text-left space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24]/10 flex items-center justify-center">
-              <i data-lucide="stethoscope" class="w-5 h-5 text-[#5C3B24]"></i>
-            </span>
-            <div>
-              <p class="font-bold text-sm text-[#331F12]">สรุปให้คุณหมอ</p>
-              <p id="more-vet-sub" class="text-xs text-[#8C7360] mt-0.5 leading-relaxed">สรุปสุขภาพของน้อง พร้อมส่งหมอ</p>
-            </div>
+          <button onclick="openModal('modal-vet-summary')" class="ios-card p-4 text-left active:scale-[0.98] transition-transform">
+            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24] flex items-center justify-center shadow-sm"><i data-lucide="stethoscope" class="w-5 h-5 text-white"></i></span>
+            <p class="font-bold text-sm text-[#331F12] mt-3">สรุปให้คุณหมอ</p>
+            <p id="more-vet-sub" class="text-[11px] text-[#8C7360] mt-0.5">สุขภาพและประวัติล่าสุด</p>
           </button>
-          <button onclick="openModal('modal-expense')" class="ios-card p-4 text-left space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl bg-[#C97A3D]/15 flex items-center justify-center">
-              <i data-lucide="banknote" class="w-5 h-5 text-[#C97A3D]"></i>
-            </span>
-            <div>
-              <p class="font-bold text-sm text-[#331F12]">ค่าใช้จ่าย</p>
-              <p id="total-expense-badge" class="text-xs text-[#8C7360] mt-0.5 leading-relaxed">จดค่าใช้จ่ายของน้อง ดูสรุปรายเดือน</p>
-            </div>
-          </button>
-          <a href="https://www.google.com/maps/search/โรงพยาบาลสัตว์+และ+โรงแรมสัตว์เลี้ยง+ใกล้ฉัน" target="_blank" rel="noopener" class="ios-card p-4 text-left space-y-2.5 block">
-            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24]/10 flex items-center justify-center">
-              <i data-lucide="map" class="w-5 h-5 text-[#5C3B24]"></i>
-            </span>
-            <div>
-              <p class="font-bold text-sm text-[#331F12]">โรงพยาบาล & โรงแรม</p>
-              <p class="text-xs text-[#8C7360] mt-0.5 leading-relaxed">หาโรงพยาบาลสัตว์ โรงแรม และร้านใกล้ ๆ</p>
-            </div>
-          </a>
-          <button onclick="openEditPetModal(activePet().id)" class="ios-card p-4 text-left space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl bg-[#C97A3D]/15 flex items-center justify-center">
-              <i data-lucide="id-card" class="w-5 h-5 text-[#C97A3D]"></i>
-            </span>
-            <div>
-              <p class="font-bold text-sm text-[#331F12]">Pet Passport</p>
-              <p class="text-xs text-[#8C7360] mt-0.5 leading-relaxed">รูปโปรไฟล์ สายพันธุ์ เลขไมโครชิป</p>
-            </div>
+          <button onclick="openModal('modal-expense')" class="ios-card p-4 text-left active:scale-[0.98] transition-transform">
+            <span class="w-10 h-10 rounded-2xl bg-[#C97A3D] flex items-center justify-center shadow-sm"><i data-lucide="wallet-cards" class="w-5 h-5 text-white"></i></span>
+            <p class="font-bold text-sm text-[#331F12] mt-3">บันทึกค่าใช้จ่าย</p>
+            <p id="more-gallery-sub" class="text-[11px] text-[#8C7360] mt-0.5">เพิ่มรายการใหม่อย่างรวดเร็ว</p>
           </button>
         </div>
       </div>
 
-
-      <!-- TIMELINE (B) -->
-      <div class="space-y-2">
+      <!-- Timeline -->
+      <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
-          <h2 class="font-bold text-sm text-[#5C3B24]">ไทม์ไลน์ชีวิต</h2>
-          <select id="timeline-filter" onchange="renderTimeline()" class="text-[11px] bg-white/70 rounded-full px-3 py-1.5 outline-none">
+          <div><p class="text-[11px] font-bold tracking-wide text-[#8C7360]">กิจกรรมล่าสุด</p><p class="text-sm font-bold text-[#331F12] mt-0.5">ไทม์ไลน์ชีวิต</p></div>
+          <select id="timeline-filter" onchange="renderTimeline()" class="text-[11px] font-semibold text-[#5C3B24] bg-white/70 border border-white rounded-full px-3 py-2 outline-none">
             <option value="all">ทั้งหมด</option><option value="health">สุขภาพ</option><option value="care">การดูแล</option><option value="expense">ค่าใช้จ่าย</option><option value="moment">โมเมนต์</option>
           </select>
         </div>
         <div id="life-timeline" class="ios-card p-4 space-y-3"></div>
       </div>
 
-      <!-- NOTIFICATIONS (D) -->
-      <div class="space-y-2">
-        <h2 class="font-bold text-sm text-[#5C3B24] px-1">การแจ้งเตือนสุขภาพ</h2>
-        <div class="ios-card p-4 space-y-3">
-          <div class="flex items-start gap-3">
+      <!-- Health reminders -->
+      <div class="space-y-2.5">
+        <p class="px-1 text-[11px] font-bold tracking-wide text-[#8C7360]">สุขภาพ</p>
+        <div class="ios-card overflow-hidden">
+          <div class="p-4 flex items-center gap-3">
             <span class="w-10 h-10 rounded-2xl bg-[#C97A3D]/15 flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5 text-[#C97A3D]"></i></span>
-            <div class="flex-1"><p class="font-bold text-sm text-[#331F12]">วัคซีน ยา เห็บหมัด และถ่ายพยาธิ</p><p id="notification-status" class="text-xs text-[#8C7360] mt-0.5">ยังไม่ได้เปิดการแจ้งเตือน</p></div>
+            <div class="flex-1 min-w-0"><p class="text-sm font-bold text-[#331F12]">แจ้งเตือนสุขภาพ</p><p id="notification-status" class="text-[11px] text-[#8C7360] mt-0.5">ยังไม่ได้เปิดการแจ้งเตือน</p></div>
+            <label class="relative inline-flex items-center cursor-pointer"><input id="notify-enabled" type="checkbox" onchange="toggleHealthNotifications(this.checked)" class="sr-only peer"><span class="w-11 h-6 bg-[#D8C9BA] rounded-full peer peer-checked:bg-[#5C3B24] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-5 after:h-5 after:rounded-full after:shadow after:transition-transform peer-checked:after:translate-x-5"></span></label>
           </div>
-          <label class="flex items-center justify-between text-xs font-semibold"><span>เปิดแจ้งเตือน</span><input id="notify-enabled" type="checkbox" onchange="toggleHealthNotifications(this.checked)" class="w-5 h-5 accent-[#5C3B24]"></label>
-          <label class="flex items-center justify-between text-xs font-semibold"><span>แจ้งล่วงหน้า</span><select id="notify-days" onchange="saveNotificationPrefs()" class="bg-white/75 rounded-xl px-3 py-2 outline-none"><option value="1">1 วัน</option><option value="3">3 วัน</option><option value="7">7 วัน</option><option value="14">14 วัน</option></select></label>
-          <div id="upcoming-reminders" class="space-y-2"></div>
-          <button onclick="testHealthNotification()" class="w-full ios-pill py-2.5 text-xs font-bold text-[#5C3B24]">ทดสอบการแจ้งเตือน</button>
-          <p class="text-[10px] text-[#8C7360] leading-relaxed">การแจ้งเตือนบนอุปกรณ์จะทำงานเมื่อเบราว์เซอร์หรือ PWA อนุญาต การเตือนเบื้องหลังแบบปิดแอปสนิทต้องต่อ Web Push เพิ่มภายหลัง</p>
+          <div class="h-px bg-[#5C3B24]/8 mx-4"></div>
+          <div class="px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#5C3B24]">แจ้งล่วงหน้า</span>
+            <select id="notify-days" onchange="saveNotificationPrefs()" class="text-xs font-bold text-[#5C3B24] bg-transparent outline-none"><option value="1">1 วัน</option><option value="3">3 วัน</option><option value="7">7 วัน</option><option value="14">14 วัน</option></select>
+          </div>
+          <div id="upcoming-reminders" class="px-4 pb-3 space-y-2"></div>
+          <button onclick="testHealthNotification()" class="w-full border-t border-[#5C3B24]/8 py-3 text-xs font-bold text-[#C97A3D] active:bg-white/40">ทดสอบการแจ้งเตือน</button>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <h2 class="font-bold text-sm text-[#5C3B24] px-1">โปรไฟล์</h2>
-        <div class="ios-card divide-y divide-[#5C3B24]/10">
-          <button onclick="openModal('modal-house')" class="w-full p-3.5 flex items-center justify-between text-left">
-            <span class="text-xs font-semibold text-[#331F12]">ครอบครัวของฉัน & ลิงก์เชิญเข้าบ้าน</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-[#8C7360]"></i>
+      <!-- Settings list -->
+      <div class="space-y-2.5">
+        <p class="px-1 text-[11px] font-bold tracking-wide text-[#8C7360]">การจัดการ</p>
+        <div class="ios-card overflow-hidden divide-y divide-[#5C3B24]/8">
+          <button onclick="openModal('modal-house')" class="w-full p-4 flex items-center gap-3 text-left active:bg-white/40">
+            <span class="w-9 h-9 rounded-xl bg-[#5C3B24]/10 flex items-center justify-center"><i data-lucide="home" class="w-4 h-4 text-[#5C3B24]"></i></span>
+            <div class="flex-1 min-w-0"><p class="text-sm font-bold text-[#331F12]">บ้านและสมาชิก</p><p id="more-house-name" class="text-[11px] text-[#8C7360] truncate">บ้านนี้มีรัก</p></div><i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A]"></i>
           </button>
-          <button onclick="openModal('modal-pets')" class="w-full p-3.5 flex items-center justify-between text-left">
-            <span class="text-xs font-semibold text-[#331F12]">จัดการน้อง ๆ ในบ้าน</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-[#8C7360]"></i>
+          <button onclick="openModal('modal-pets')" class="w-full p-4 flex items-center gap-3 text-left active:bg-white/40">
+            <span class="w-9 h-9 rounded-xl bg-[#C97A3D]/15 flex items-center justify-center"><i data-lucide="paw-print" class="w-4 h-4 text-[#C97A3D]"></i></span>
+            <div class="flex-1"><p class="text-sm font-bold text-[#331F12]">จัดการข้อมูลน้อง</p><p class="text-[11px] text-[#8C7360]">โปรไฟล์ สายพันธุ์ และไมโครชิป</p></div><i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A]"></i>
           </button>
-          <button onclick="logoutGoogle()" class="w-full p-3.5 flex items-center justify-between text-left">
-            <span class="text-xs font-semibold text-[#D9534F]">ออกจากระบบบัญชี Google</span>
-            <i data-lucide="log-out" class="w-4 h-4 text-[#D9534F]"></i>
+          <button onclick="logoutGoogle()" class="w-full p-4 flex items-center gap-3 text-left active:bg-white/40">
+            <span class="w-9 h-9 rounded-xl bg-[#5C3B24]/10 flex items-center justify-center"><i data-lucide="log-out" class="w-4 h-4 text-[#5C3B24]"></i></span>
+            <div class="flex-1"><p class="text-sm font-bold text-[#331F12]">ออกจากระบบ</p><p class="text-[11px] text-[#8C7360]">ออกจากบัญชี Google บนอุปกรณ์นี้</p></div><i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A]"></i>
           </button>
         </div>
       </div>
+
+      <p class="text-center text-[10px] text-[#A38D7A] pb-2">ข้อมูลของแต่ละบ้านแยกจากกันและแชร์ผ่านคำเชิญเท่านั้น</p>
     </section>
 
     <!-- FLOATING LIQUID GLASS DOCK NAVIGATION BAR -->
