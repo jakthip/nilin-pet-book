@@ -120,6 +120,75 @@ function makeInviteCode() {
   return code;
 }
 
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function base64UrlEncode(value) {
+  const bytes = typeof value === "string" ? encoder.encode(value) : value;
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlDecode(value) {
+  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((value.length + 3) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+
+async function hmac(secret, value) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value)));
+}
+
+async function createSessionToken(user, secret) {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = base64UrlEncode(JSON.stringify({ sub: user.email.toLowerCase(), name: user.name || "", iat: now, exp: now + 604800 }));
+  const signature = base64UrlEncode(await hmac(secret, payload));
+  return `${payload}.${signature}`;
+}
+
+async function verifySessionToken(token, secret) {
+  if (!token || !secret) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const expected = await hmac(secret, parts[0]);
+  const actual = base64UrlDecode(parts[1]);
+  if (expected.length !== actual.length) return null;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected[i] ^ actual[i];
+  if (diff !== 0) return null;
+  try {
+    const data = JSON.parse(decoder.decode(base64UrlDecode(parts[0])));
+    if (!data.sub || !data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
+    return { email: String(data.sub).toLowerCase(), name: data.name || "" };
+  } catch (_) {
+    return null;
+  }
+}
+
+function bearerToken(request) {
+  const value = request.headers.get("Authorization") || "";
+  return value.startsWith("Bearer ") ? value.slice(7).trim() : "";
+}
+
+async function membership(db, email, houseId) {
+  if (!email || !houseId) return null;
+  return db.prepare("SELECT * FROM house_members WHERE house_id = ? AND LOWER(user_email) = ?")
+    .bind(Number(houseId), email.toLowerCase()).first();
+}
+
+async function petMembership(db, email, petId) {
+  if (!email || !petId) return null;
+  return db.prepare(`SELECT hm.*, p.house_id AS pet_house_id
+    FROM pets p JOIN house_members hm ON hm.house_id = p.house_id
+    WHERE p.id = ? AND LOWER(hm.user_email) = ?`).bind(Number(petId), email.toLowerCase()).first();
+}
+
+function forbidden(message = "คุณไม่มีสิทธิ์ดำเนินการนี้") {
+  return Response.json({ ok: false, error: message }, { status: 403 });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -131,7 +200,8 @@ export default {
 
       if (request.method === "GET") {
         try {
-          const userEmail = (url.searchParams.get("email") || "").trim().toLowerCase();
+          const sessionUser = await verifySessionToken(bearerToken(request), env.SESSION_SECRET || "");
+          const userEmail = sessionUser ? sessionUser.email : "";
           const requestedHouseId = Number(url.searchParams.get("house_id") || 0);
           const clientSetting = await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'google_client_id'").first();
           const googleClientId = clientSetting ? clientSetting.value : "";
@@ -256,11 +326,21 @@ export default {
 
       if (request.method === "POST") {
         try {
+          const contentLength = Number(request.headers.get("Content-Length") || 0);
+          if (contentLength > 6 * 1024 * 1024) {
+            return Response.json({ ok: false, error: "ข้อมูลมีขนาดใหญ่เกิน 6 MB" }, { status: 413 });
+          }
           const body = await request.json();
           const action = typeof body.action === "string" ? body.action.trim() : "";
           const payload = body.payload && typeof body.payload === "object" ? body.payload : {};
           if (!action) {
             return Response.json({ ok: false, error: "ไม่พบคำสั่งที่ต้องดำเนินการ" }, { status: 400 });
+          }
+          const sessionUser = action === "google_login"
+            ? null
+            : await verifySessionToken(bearerToken(request), env.SESSION_SECRET || "");
+          if (action !== "google_login" && !sessionUser) {
+            return Response.json({ ok: false, error: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่" }, { status: 401 });
           }
 
           if (action === "google_login") {
@@ -268,16 +348,24 @@ export default {
             let name = "";
             let picture = "";
 
-            if (payload.credential) {
-              const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(payload.credential)}`);
-              if (!verifyRes.ok) {
-                return Response.json({ ok: false, error: "ไม่สามารถยืนยันโทเคน Google ได้" }, { status: 401 });
-              }
-              const tokenInfo = await verifyRes.json();
-              email = (tokenInfo.email || "").toLowerCase();
-              name = tokenInfo.name || email.split("@")[0];
-              picture = tokenInfo.picture || "";
+            if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) {
+              return Response.json({ ok: false, error: "ยังไม่ได้ตั้งค่า SESSION_SECRET ที่ปลอดภัย" }, { status: 500 });
             }
+            if (!payload.credential) {
+              return Response.json({ ok: false, error: "ไม่พบข้อมูลยืนยันตัวตนจาก Google" }, { status: 400 });
+            }
+            const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(payload.credential)}`);
+            if (!verifyRes.ok) {
+              return Response.json({ ok: false, error: "ไม่สามารถยืนยันโทเคน Google ได้" }, { status: 401 });
+            }
+            const tokenInfo = await verifyRes.json();
+            const configuredClient = env.GOOGLE_CLIENT_ID || (await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'google_client_id'").first())?.value || "";
+            if (!configuredClient || tokenInfo.aud !== configuredClient || tokenInfo.email_verified !== "true") {
+              return Response.json({ ok: false, error: "บัญชี Google หรือ Client ID ไม่ผ่านการตรวจสอบ" }, { status: 401 });
+            }
+            email = (tokenInfo.email || "").toLowerCase();
+            name = tokenInfo.name || email.split("@")[0];
+            picture = tokenInfo.picture || "";
 
             if (!email) {
               return Response.json({ ok: false, error: "ไม่พบอีเมลจากบัญชี Google" }, { status: 400 });
@@ -321,9 +409,12 @@ export default {
             }
 
             const user = await env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(email).first();
-            return Response.json({ ok: true, user, joinedHouseId });
+            const sessionToken = await createSessionToken(user, env.SESSION_SECRET);
+            return Response.json({ ok: true, user, joinedHouseId, sessionToken });
           } else if (action === "update_house") {
-            const requester = (payload.user_email || "").trim().toLowerCase();
+            const access = await membership(env.DB, sessionUser.email, payload.house_id);
+            if (!access || access.role !== "owner") return forbidden("เฉพาะเจ้าของบ้านเท่านั้นที่แก้ไขข้อมูลบ้านได้");
+            const requester = sessionUser.email;
             const house = await env.DB.prepare("SELECT * FROM houses WHERE id = ?").bind(payload.house_id).first();
             const ownerMember = await env.DB.prepare(
               "SELECT * FROM house_members WHERE house_id = ? AND LOWER(user_email) = ? AND role = 'owner'"
@@ -335,6 +426,8 @@ export default {
             await env.DB.prepare("UPDATE houses SET name = ? WHERE id = ?")
               .bind(payload.name, payload.house_id).run();
           } else if (action === "invite_member") {
+            const access = await membership(env.DB, sessionUser.email, payload.house_id);
+            if (!access || access.role !== "owner") return forbidden("เฉพาะเจ้าของบ้านเท่านั้นที่เชิญสมาชิกได้");
             const inviteEmail = (payload.email || "").trim().toLowerCase();
             if (inviteEmail) {
               const existingUser = await env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(inviteEmail).first();
@@ -344,8 +437,8 @@ export default {
             }
           } else if (action === "join_house") {
             const code = (payload.invite_code || "").trim().toUpperCase();
-            const userEmail = (payload.user_email || "").trim().toLowerCase();
-            const userName = payload.user_name || "";
+            const userEmail = sessionUser.email;
+            const userName = sessionUser.name || payload.user_name || "";
             const house = await env.DB.prepare("SELECT * FROM houses WHERE UPPER(invite_code) = ?").bind(code).first();
             if (!house) {
               return Response.json({ ok: false, error: "ไม่พบรหัสเชิญบ้านนี้ กรุณาตรวจสอบอีกครั้ง" }, { status: 404 });
@@ -357,9 +450,15 @@ export default {
             }
             return Response.json({ ok: true, house });
           } else if (action === "remove_member") {
+            const target = await env.DB.prepare("SELECT * FROM house_members WHERE id = ?").bind(payload.member_id).first();
+            if (!target) return Response.json({ ok: false, error: "ไม่พบสมาชิก" }, { status: 404 });
+            const access = await membership(env.DB, sessionUser.email, target.house_id);
+            if (!access || access.role !== "owner") return forbidden("เฉพาะเจ้าของบ้านเท่านั้นที่ลบสมาชิกได้");
             await env.DB.prepare("DELETE FROM house_members WHERE id = ? AND role != 'owner'")
               .bind(payload.member_id).run();
           } else if (action === "save_daily_checkin") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.pet_id);
+            if (!access) return forbidden();
             if (!payload.pet_id || !payload.checkin_date) {
               return Response.json({ ok: false, error: "ข้อมูลเช็กอินไม่ครบ" }, { status: 400 });
             }
@@ -388,6 +487,8 @@ export default {
                 .bind(payload.pet_id, payload.summary_label || "เช็กสุขภาพประจำวัน", payload.checkin_date)
             ]);
           } else if (action === "add_checkin") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare(`INSERT INTO daily_checkins
               (pet_id, checkin_date, food_level, water_level, poop_status, pee_status, note)
               VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -407,6 +508,8 @@ export default {
                 payload.note || ""
               ).run();
           } else if (action === "delete_checkin") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.pet_id);
+            if (!access) return forbidden();
             await env.DB.batch([
               env.DB.prepare("DELETE FROM daily_checkins WHERE pet_id = ? AND checkin_date = ?")
                 .bind(payload.pet_id, payload.checkin_date),
@@ -414,6 +517,8 @@ export default {
                 .bind(payload.pet_id, payload.checkin_date)
             ]);
           } else if (action === "add_care") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare(
               "INSERT INTO care_logs (pet_id, category, task_name, log_date, detail) VALUES (?, ?, ?, ?, ?)"
             ).bind(
@@ -424,8 +529,14 @@ export default {
               payload.detail || ""
             ).run();
           } else if (action === "delete_care") {
+            const target = await env.DB.prepare("SELECT pet_id FROM care_logs WHERE id = ?").bind(payload.id).first();
+            if (!target) return Response.json({ ok: false, error: "ไม่พบรายการ" }, { status: 404 });
+            const access = await petMembership(env.DB, sessionUser.email, target.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare("DELETE FROM care_logs WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_health") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare(
               "INSERT INTO health_records (pet_id, record_type, title, record_date, next_due_date, weight_kg, clinic_name, medicine_brand) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
             ).bind(
@@ -439,8 +550,14 @@ export default {
               payload.medicine_brand || null
             ).run();
           } else if (action === "delete_health") {
+            const target = await env.DB.prepare("SELECT pet_id FROM health_records WHERE id = ?").bind(payload.id).first();
+            if (!target) return Response.json({ ok: false, error: "ไม่พบรายการ" }, { status: 404 });
+            const access = await petMembership(env.DB, sessionUser.email, target.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare("DELETE FROM health_records WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_expense") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare(
               "INSERT INTO expenses (pet_id, category, title, amount, expense_date, note) VALUES (?, ?, ?, ?, ?, ?)"
             ).bind(
@@ -452,8 +569,14 @@ export default {
               payload.note || ""
             ).run();
           } else if (action === "delete_expense") {
+            const target = await env.DB.prepare("SELECT pet_id FROM expenses WHERE id = ?").bind(payload.id).first();
+            if (!target) return Response.json({ ok: false, error: "ไม่พบรายการ" }, { status: 404 });
+            const access = await petMembership(env.DB, sessionUser.email, target.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare("DELETE FROM expenses WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_moment") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare(
               "INSERT INTO pet_moments (pet_id, moment_date, image_data, caption) VALUES (?, ?, ?, ?)"
             ).bind(
@@ -463,8 +586,14 @@ export default {
               payload.caption || ""
             ).run();
           } else if (action === "delete_moment") {
+            const target = await env.DB.prepare("SELECT pet_id FROM pet_moments WHERE id = ?").bind(payload.id).first();
+            if (!target) return Response.json({ ok: false, error: "ไม่พบรายการ" }, { status: 404 });
+            const access = await petMembership(env.DB, sessionUser.email, target.pet_id);
+            if (!access) return forbidden();
             await env.DB.prepare("DELETE FROM pet_moments WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_pet") {
+            const access = await membership(env.DB, sessionUser.email, payload.house_id);
+            if (!access) return forbidden();
             const ins = await env.DB.prepare(
               "INSERT INTO pets (house_id, name, species, breed, microchip, allergies, gender, birth_date, is_neutered, avatar_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             ).bind(
@@ -485,6 +614,8 @@ export default {
               ).bind(ins.meta.last_row_id, payload.today_date || new Date().toISOString().split("T")[0], Number(payload.initial_weight)).run();
             }
           } else if (action === "update_pet") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.id);
+            if (!access) return forbidden();
             await env.DB.prepare(
               "UPDATE pets SET name = ?, species = ?, breed = ?, microchip = ?, allergies = ?, gender = ?, birth_date = ?, is_neutered = ?, avatar_url = ? WHERE id = ?"
             ).bind(
@@ -505,6 +636,8 @@ export default {
               ).bind(payload.id, payload.today_date || new Date().toISOString().split("T")[0], Number(payload.new_weight)).run();
             }
           } else if (action === "delete_pet") {
+            const access = await petMembership(env.DB, sessionUser.email, payload.id);
+            if (!access || access.role !== "owner") return forbidden("เฉพาะเจ้าของบ้านเท่านั้นที่ลบสัตว์เลี้ยงได้");
             if (!payload.id) {
               return Response.json({ ok: false, error: "ไม่พบสัตว์เลี้ยงที่ต้องการลบ" }, { status: 400 });
             }
