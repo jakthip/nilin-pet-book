@@ -1,0 +1,15 @@
+{
+  "name": "สมุดของนิลิน",
+  "short_name": "สมุดของนิลิน",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF9",
+  "theme_color": "#FFE18A",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
