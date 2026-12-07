@@ -29,7 +29,7 @@ async function ensureSchema(db) {
     )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS pets (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      house_id INTEGER DEFAULT 1,
+      house_id INTEGER NOT NULL,
       name TEXT NOT NULL,
       species TEXT DEFAULT 'แมว',
       gender TEXT DEFAULT 'เมีย',
@@ -78,13 +78,19 @@ async function ensureSchema(db) {
       expense_date TEXT NOT NULL,
       note TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS pet_moments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pet_id INTEGER NOT NULL,
+      moment_date TEXT NOT NULL,
+      image_data TEXT NOT NULL,
+      caption TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`)
   ]);
 
   try { await db.prepare("ALTER TABLE pets ADD COLUMN house_id INTEGER DEFAULT 1").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE expenses ADD COLUMN note TEXT").run(); } catch (e) {}
-
-  await db.prepare("UPDATE pets SET house_id = 1 WHERE house_id IS NULL").run();
 
   const houseCount = await db.prepare("SELECT COUNT(*) as cnt FROM houses").first();
   if (!houseCount || houseCount.cnt === 0) {
@@ -129,7 +135,8 @@ export default {
               checkins: [],
               careLogs: [],
               healthRecords: [],
-              expenses: []
+              expenses: [],
+              moments: []
             });
           }
 
@@ -147,7 +154,8 @@ export default {
               checkins: [],
               careLogs: [],
               healthRecords: [],
-              expenses: []
+              expenses: [],
+              moments: []
             });
           }
 
@@ -194,19 +202,22 @@ export default {
           let careLogs = [];
           let healthRecords = [];
           let expenses = [];
+          let moments = [];
 
           if (petIds.length > 0) {
             const placeholders = petIds.map(() => "?").join(",");
-            const [cRes, clRes, hrRes, exRes] = await Promise.all([
-              env.DB.prepare(`SELECT * FROM daily_checkins WHERE pet_id IN (${placeholders}) ORDER BY checkin_date DESC, id DESC LIMIT 100`).bind(...petIds).all(),
+            const [cRes, clRes, hrRes, exRes, moRes] = await Promise.all([
+              env.DB.prepare(`SELECT * FROM daily_checkins WHERE pet_id IN (${placeholders}) ORDER BY checkin_date DESC, id DESC LIMIT 120`).bind(...petIds).all(),
               env.DB.prepare(`SELECT * FROM care_logs WHERE pet_id IN (${placeholders}) ORDER BY log_date DESC, id DESC LIMIT 150`).bind(...petIds).all(),
               env.DB.prepare(`SELECT * FROM health_records WHERE pet_id IN (${placeholders}) ORDER BY record_date DESC, id DESC`).bind(...petIds).all(),
-              env.DB.prepare(`SELECT * FROM expenses WHERE pet_id IN (${placeholders}) ORDER BY expense_date DESC, id DESC`).bind(...petIds).all()
+              env.DB.prepare(`SELECT * FROM expenses WHERE pet_id IN (${placeholders}) ORDER BY expense_date DESC, id DESC`).bind(...petIds).all(),
+              env.DB.prepare(`SELECT * FROM pet_moments WHERE pet_id IN (${placeholders}) ORDER BY moment_date DESC, id DESC LIMIT 60`).bind(...petIds).all()
             ]);
             checkins = cRes.results || [];
             careLogs = clRes.results || [];
             healthRecords = hrRes.results || [];
             expenses = exRes.results || [];
+            moments = moRes.results || [];
           }
 
           return Response.json({
@@ -221,7 +232,8 @@ export default {
             checkins,
             careLogs,
             healthRecords,
-            expenses
+            expenses,
+            moments
           });
         } catch (err) {
           return Response.json({ ok: false, error: err.message }, { status: 500 });
@@ -265,6 +277,19 @@ export default {
               "UPDATE house_members SET user_name = ? WHERE LOWER(user_email) = ? AND (user_name IS NULL OR user_name = '')"
             ).bind(name, email).run();
 
+            // If user logged in from an invite link (?join=CODE), auto-join that house immediately
+            let joinedHouseId = 0;
+            const joinCode = (payload.join_code || "").trim().toUpperCase();
+            if (joinCode) {
+              const targetHouse = await env.DB.prepare("SELECT * FROM houses WHERE UPPER(invite_code) = ?").bind(joinCode).first();
+              if (targetHouse) {
+                await env.DB.prepare(
+                  "INSERT OR IGNORE INTO house_members (house_id, user_email, user_name, role) VALUES (?, ?, ?, 'member')"
+                ).bind(targetHouse.id, email, name).run();
+                joinedHouseId = targetHouse.id;
+              }
+            }
+
             const existingMembership = await env.DB.prepare(
               "SELECT * FROM house_members WHERE LOWER(user_email) = ?"
             ).bind(email).first();
@@ -282,7 +307,7 @@ export default {
             }
 
             const user = await env.DB.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(email).first();
-            return Response.json({ ok: true, user });
+            return Response.json({ ok: true, user, joinedHouseId });
           } else if (action === "update_house") {
             await env.DB.prepare("UPDATE houses SET name = ? WHERE id = ?")
               .bind(payload.name, payload.house_id).run();
@@ -333,6 +358,8 @@ export default {
               payload.log_date,
               payload.detail || ""
             ).run();
+          } else if (action === "delete_care") {
+            await env.DB.prepare("DELETE FROM care_logs WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_health") {
             await env.DB.prepare(
               "INSERT INTO health_records (pet_id, record_type, title, record_date, next_due_date, weight_kg, clinic_name, medicine_brand) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
@@ -346,6 +373,8 @@ export default {
               payload.clinic_name || null,
               payload.medicine_brand || null
             ).run();
+          } else if (action === "delete_health") {
+            await env.DB.prepare("DELETE FROM health_records WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_expense") {
             await env.DB.prepare(
               "INSERT INTO expenses (pet_id, category, title, amount, expense_date, note) VALUES (?, ?, ?, ?, ?, ?)"
@@ -359,6 +388,17 @@ export default {
             ).run();
           } else if (action === "delete_expense") {
             await env.DB.prepare("DELETE FROM expenses WHERE id = ?").bind(payload.id).run();
+          } else if (action === "add_moment") {
+            await env.DB.prepare(
+              "INSERT INTO pet_moments (pet_id, moment_date, image_data, caption) VALUES (?, ?, ?, ?)"
+            ).bind(
+              payload.pet_id,
+              payload.moment_date,
+              payload.image_data,
+              payload.caption || ""
+            ).run();
+          } else if (action === "delete_moment") {
+            await env.DB.prepare("DELETE FROM pet_moments WHERE id = ?").bind(payload.id).run();
           } else if (action === "add_pet") {
             await env.DB.prepare(
               "INSERT INTO pets (house_id, name, species, gender, birth_date, is_neutered) VALUES (?, ?, ?, ?, ?, ?)"
@@ -387,6 +427,7 @@ export default {
             await env.DB.prepare("DELETE FROM care_logs WHERE pet_id = ?").bind(payload.id).run();
             await env.DB.prepare("DELETE FROM health_records WHERE pet_id = ?").bind(payload.id).run();
             await env.DB.prepare("DELETE FROM expenses WHERE pet_id = ?").bind(payload.id).run();
+            await env.DB.prepare("DELETE FROM pet_moments WHERE pet_id = ?").bind(payload.id).run();
           }
 
           return Response.json({ ok: true });
