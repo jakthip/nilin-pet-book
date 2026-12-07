@@ -201,6 +201,21 @@
     .swipe-wrapper.swiping .swipe-delete-bg {
       display: flex;
     }
+    /* App-wide overflow protection: no text or control may escape its card */
+    *, *::before, *::after { box-sizing: border-box; }
+    body, #main-app-shell, section, article, header, footer, nav, div, button, label { min-width: 0; }
+    button, .ios-card, .ios-pill, .ios-modal-sheet { max-width: 100%; }
+    button { overflow: hidden; }
+    p, h1, h2, h3, h4, h5, h6, span, label, button, a {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .truncate {
+      max-width: 100%;
+      min-width: 0;
+    }
+    img, svg { max-width: 100%; }
+
     .swipe-content {
       position: relative;
       z-index: 2;
@@ -685,31 +700,30 @@
         <h1 class="text-xl font-bold text-[#331F12] mt-0.5">จัดการและตั้งค่า</h1>
       </header>
 
-      <!-- Account, home and active pet -->
-      <div class="space-y-3">
-        <div class="ios-card overflow-hidden">
-          <div id="auth-profile-box" class="p-4"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="openModal('modal-house')" class="ios-card p-3.5 flex items-center gap-3 text-left active:scale-[0.98] transition-transform min-w-0">
-            <span class="w-10 h-10 rounded-2xl bg-[#5C3B24] text-white flex items-center justify-center shadow-sm shrink-0"><i data-lucide="home" class="w-5 h-5"></i></span>
-            <div class="flex-1 min-w-0">
-              <p class="text-[10px] text-[#8C7360] truncate">บ้านที่กำลังใช้งาน</p>
-              <div class="flex items-center gap-1 mt-0.5">
-                <p id="more-house-name" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">บ้านนี้มีรัก</p>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+      <!-- Account, home and active pet: one unified group -->
+      <div class="ios-card overflow-hidden">
+        <div id="auth-profile-box" class="p-4 min-w-0"></div>
+        <div class="h-px bg-[#5C3B24]/10 mx-4"></div>
+        <div class="grid grid-cols-2 divide-x divide-[#5C3B24]/10">
+          <button onclick="openModal('modal-house')" class="p-3.5 flex items-center gap-2.5 text-left active:bg-[#5C3B24]/5 transition-colors min-w-0 overflow-hidden">
+            <span class="w-9 h-9 rounded-xl bg-[#5C3B24] text-white flex items-center justify-center shadow-sm shrink-0"><i data-lucide="home" class="w-4.5 h-4.5"></i></span>
+            <div class="flex-1 min-w-0 overflow-hidden">
+              <p class="text-[10px] leading-tight text-[#8C7360] whitespace-normal break-words">บ้านที่กำลังใช้งาน</p>
+              <div class="flex items-center gap-1 mt-1 min-w-0">
+                <p id="more-house-name" class="flex-1 min-w-0 text-[13px] leading-tight font-bold text-[#331F12] truncate">บ้านนี้มีรัก</p>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#A38D7A] shrink-0"></i>
               </div>
             </div>
           </button>
-          <button onclick="openModal('modal-switch-pet')" class="ios-card p-3.5 flex items-center gap-3 text-left active:scale-[0.98] transition-transform min-w-0">
-            <span class="w-10 h-10 rounded-2xl bg-[#F4E9DC] flex items-center justify-center overflow-hidden shadow-sm shrink-0">
-              <img id="more-pet-avatar" src="/Nilin%20Book.png" class="w-9 h-9 pet-cutout" />
+          <button onclick="openModal('modal-switch-pet')" class="p-3.5 flex items-center gap-2.5 text-left active:bg-[#5C3B24]/5 transition-colors min-w-0 overflow-hidden">
+            <span class="w-9 h-9 rounded-xl bg-[#F4E9DC] flex items-center justify-center overflow-hidden shadow-sm shrink-0">
+              <img id="more-pet-avatar" src="/Nilin%20Book.png" class="w-8 h-8 pet-cutout" />
             </span>
-            <div class="flex-1 min-w-0">
-              <p class="text-[10px] text-[#8C7360] truncate">สัตว์เลี้ยงที่กำลังดู</p>
-              <div class="flex items-center gap-1 mt-0.5">
-                <p id="pet-count-badge" class="flex-1 min-w-0 text-sm font-bold text-[#331F12] truncate">0 ตัว</p>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-[#A38D7A] shrink-0"></i>
+            <div class="flex-1 min-w-0 overflow-hidden">
+              <p class="text-[10px] leading-tight text-[#8C7360] whitespace-normal break-words">สัตว์เลี้ยงที่กำลังดู</p>
+              <div class="flex items-center gap-1 mt-1 min-w-0">
+                <p id="pet-count-badge" class="flex-1 min-w-0 text-[13px] leading-tight font-bold text-[#331F12] truncate">0 ตัว</p>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#A38D7A] shrink-0"></i>
               </div>
             </div>
           </button>
