@@ -104,6 +104,11 @@ async function ensureSchema(db) {
           SELECT MAX(id) FROM daily_checkins GROUP BY pet_id, checkin_date
         )`).run();
       await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_daily_checkins_pet_date ON daily_checkins (pet_id, checkin_date)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_care_logs_pet_date ON care_logs (pet_id, log_date)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_health_records_pet_date ON health_records (pet_id, record_date)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_health_records_due ON health_records (pet_id, next_due_date)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_expenses_pet_date ON expenses (pet_id, expense_date)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_moments_pet_date ON pet_moments (pet_id, moment_date)").run();
     } catch (e) {}
 
   const houseCount = await db.prepare("SELECT COUNT(*) as cnt FROM houses").first();
